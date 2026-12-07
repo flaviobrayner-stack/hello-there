@@ -17,19 +17,20 @@ export type Database = {
       app_settings: {
         Row: {
           setting_key: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           setting_key: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           setting_key?: string
-          setting_value?: Json
+          setting_value?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -51,8 +52,9 @@ export type Database = {
           entity_id: string | null
           entity_type: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -60,7 +62,7 @@ export type Database = {
           entity_id?: string | null
           entity_type: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
         }
         Update: {
           action?: string
@@ -69,7 +71,7 @@ export type Database = {
           entity_id?: string | null
           entity_type?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -89,6 +91,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -116,6 +119,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           blocks_completion?: boolean
@@ -165,6 +169,7 @@ export type Database = {
           submitted_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string | null
           checked_by?: string | null
@@ -223,6 +228,7 @@ export type Database = {
           academic_year: number
           last_number: number
         }
+        ComputedFields: never
         Insert: {
           academic_year: number
           last_number?: number
@@ -252,6 +258,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_year?: number
           cancellation_reason?: string | null
@@ -327,6 +334,7 @@ export type Database = {
           status: string
           template_version: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           document_type: string
@@ -395,6 +403,7 @@ export type Database = {
           rh_factor: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accredited_hospital?: string | null
           allergy_details?: string | null
@@ -471,6 +480,7 @@ export type Database = {
           work_phone: string | null
           workplace: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           cpf_digits?: string | null
@@ -533,6 +543,7 @@ export type Database = {
           role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -585,6 +596,7 @@ export type Database = {
           updated_at: string
           year_of_entry: number | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           birth_date?: string | null
@@ -664,12 +676,16 @@ export type Database = {
         }
         Returns: Json
       }
-      current_active_role: { Args: never; Returns: string }
+      current_active_role: { Args: Record<PropertyKey, never>; Returns: string }
       delete_enrollment_transaction: {
         Args: { p_enrollment_id: string }
         Returns: Json
       }
       is_valid_cpf: { Args: { p_cpf: string }; Returns: boolean }
+      public_enrollment_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       transition_enrollment_status: {
         Args: { p_enrollment_id: string; p_new_status: string }
         Returns: Json
