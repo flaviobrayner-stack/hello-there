@@ -1938,7 +1938,7 @@ Série/Ano Anterior
                 className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100 transition shadow-xs"
               >
                 <Printer size={15} />
-                Converter em PDF (Ficha Ok 2026)
+                Converter em PDF (Modelo 2027)
               </button>
 
               {step > 0 && (

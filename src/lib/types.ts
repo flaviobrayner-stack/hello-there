@@ -54,7 +54,7 @@ export interface ParentInfo {
   cpf: string;
   rg: string;
   rgIssuer: string;
-  maritalStatus: string;
+  maritalStatus?: string;
   phone: string;
   address: string;
   email: string;

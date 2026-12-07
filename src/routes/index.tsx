@@ -142,12 +142,10 @@ function toEnrollmentDocumentPreviewData(s: StudentInfo): EnrollmentDocumentData
   const raw = {
     protocol: s.protocol,
     responsibleStaff: s.responsibleStaff,
-    academicYear: String(s.academicYear),
     yearOfEntry: s.yearOfEntry,
     previousClass: s.previousClass,
     shift: s.shift,
     age: String(s.age || ""),
-    nisNumber: s.nisNumber,
     student: s.fullName,
     socialName: s.socialName,
     cpf: s.cpf,
@@ -524,7 +522,7 @@ function Index() {
       enrollmentId: s.protocol,
       studentName: s.fullName,
       documentType: "Pacote Completo",
-      templateVersion: "Ficha Ok 2026 v1.2",
+      templateVersion: "Ficha de matrícula em branco 2027 — 3 folhas",
       googleDocUrl: `https://docs.google.com/document/d/mock-${s.protocol}/edit`,
       pdfUrl: `https://drive.google.com/file/d/mock-${s.protocol}.pdf/view`,
       generatedAt:
@@ -627,7 +625,7 @@ function Index() {
           : section === "saude-emergencia"
           ? "Pesquisa de Saúde e Emergência"
           : section === "documentos"
-            ? "Central de Documentação (Ficha Ok 2026)"
+            ? "Central de Documentação (Matrícula 2027)"
             : section === "documentos-gerados"
               ? "Histórico de Documentos Gerados"
               : "Configurações do Sistema";
@@ -1464,7 +1462,7 @@ function Index() {
             />
           )}
 
-          {/* 4. SECTION: CENTRAL DE DOCUMENTAÇÃO (8 MODELOS OFICIAIS) */}
+          {/* 4. SECTION: CENTRAL DE DOCUMENTAÇÃO — MODELO 2027 */}
           {section === "documentos" && (
             <div className="space-y-6">
               <div className="flex items-start gap-3">
@@ -1473,57 +1471,31 @@ function Index() {
                 </span>
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">
-                    Central de Documentação Oficial (“Ficha Ok 2026”)
+                    Central de Documentação Oficial — Matrícula 2027
                   </h2>
                   <p className="mt-1 text-xs text-slate-500 leading-relaxed max-w-3xl">
-                    O documento oficial Google Docs “Ficha Ok 2026” permanece 100% intacto como
-                    modelo matriz. A automação preenche as 8 seções correspondentes por meio de
-                    marcadores únicos.
+                    O novo modelo reúne a ficha de matrícula, o questionário socioeconômico e a ficha
+                    de saúde em três folhas A4. A prévia usa somente os dados já cadastrados.
                   </p>
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-3">
                 {[
                   {
                     id: "1",
                     title: "Ficha de Matrícula",
-                    desc: "Identificação completa do estudante, curso, cota, filiação e endereço.",
+                    desc: "Dados do sistema, estudante, endereço, responsável, transporte e documentos.",
                   },
                   {
                     id: "2",
-                    title: "Observações Gerais",
-                    desc: "Histórico de anotações da secretaria, autorizações de saída e observações escolares.",
+                    title: "Questionário Socioeconômico",
+                    desc: "Quinze questões com opções em branco quando não houver resposta cadastrada.",
                   },
                   {
                     id: "3",
-                    title: "Documentação para Matrícula",
-                    desc: "Checklist com conferência de RG, CPF, Certidão, Fotos 3x4 e Ficha 18.",
-                  },
-                  {
-                    id: "4",
-                    title: "Comprovante de Matrícula",
-                    desc: "Canhoto oficial com protocolo gerado, código de autenticidade e carimbo escolar.",
-                  },
-                  {
-                    id: "5",
-                    title: "Ficha de Saúde Escolar",
-                    desc: "Dados clínicos confidenciais, alergias, medicações, tipo sanguíneo e contatos de emergência.",
-                  },
-                  {
-                    id: "6",
-                    title: "Instrumento de Concessão de Imagem e Som da Voz",
-                    desc: "Termo assinado pelo responsável legal para projetos pedagógicos sem fins comerciais.",
-                  },
-                  {
-                    id: "7",
-                    title: "Resumo de Contato e Filiação",
-                    desc: "Contatos telefônicos e endereços de trabalho da mãe, do pai e do responsável legal.",
-                  },
-                  {
-                    id: "8",
-                    title: "Termo de Compromisso Educacional",
-                    desc: "Compromisso formal com o regimento escolar da ETE Maria José Vasconcelos e declaração sob as penas da lei.",
+                    title: "Ficha de Saúde do(a) Estudante",
+                    desc: "Dados médicos já cadastrados, contato de emergência e assinatura do responsável.",
                   },
                 ].map((doc) => (
                   <div
@@ -1542,7 +1514,7 @@ function Index() {
 
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                       <span className="text-[11px] text-slate-400 font-medium">
-                        Modelo “Ficha Ok 2026”
+                        Modelo 2027 · Folha {doc.id} de 3
                       </span>
                       <button
                         onClick={() => {
@@ -1557,19 +1529,14 @@ function Index() {
                 ))}
               </div>
 
-              {/* Box de Preservação */}
               <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-5">
                 <div className="flex items-start gap-3">
                   <CircleHelp size={20} className="text-blue-900 shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <h4 className="font-bold text-blue-950 text-sm">
-                      Garantia de Não-Alteração do Modelo Google Docs Matriz
-                    </h4>
+                    <h4 className="font-bold text-blue-950 text-sm">Preenchimento sem respostas presumidas</h4>
                     <p className="text-xs text-blue-900 leading-relaxed">
-                      O sistema cria uma nova cópia no Google Drive a cada matrícula concluída,
-                      substituindo marcadores como <code>{"{{NUMERO_MATRICULA}}"}</code> e{" "}
-                      <code>{"{{NOME_ESTUDANTE}}"}</code>, assegurando que o arquivo original "Ficha
-                      Ok 2026" nunca seja modificado ou sobrescrito.
+                      Campos que não existem no cadastro ficam em branco. As caixas de seleção só recebem
+                      X quando a informação correspondente estiver registrada na matrícula.
                     </p>
                   </div>
                 </div>
@@ -1585,8 +1552,8 @@ function Index() {
                   Histórico de Documentos Gerados
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                  Versões geradas a partir do modelo “Ficha Ok 2026”. Versões anteriores nunca são
-                  excluídas.
+                  Cada registro identifica a versão do modelo utilizada. Novos documentos usam o modelo
+                  2027 de três folhas; o histórico anterior é preservado.
                 </p>
               </div>
 
@@ -1828,8 +1795,8 @@ function Index() {
             <div className="mx-auto my-4 max-w-5xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
               <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">Documentos da matrícula — Ficha Ok 2026</h2>
-                  <p className="text-xs text-slate-500">Prévia dos documentos para conferência e impressão; revise antes de assinar ou utilizar oficialmente.</p>
+                  <h2 className="text-base font-bold text-slate-900">Documentos da matrícula — Modelo 2027</h2>
+                  <p className="text-xs text-slate-500">Prévia das três folhas para conferência e impressão; revise antes de assinar ou utilizar oficialmente.</p>
                 </div>
                 <button type="button" onClick={() => setPdfDialogOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Fechar</button>
               </div>
