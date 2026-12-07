@@ -101,7 +101,7 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     for (const item of cases) {
       const view = render(<EnrollmentDocumentPreview data={{ ...completeData, address: item.address }} />);
       expect(field(view.container, "Rua/Avenida (sem número)")).toBe(item.street);
-      expect(field(view.container, "Número")).toBe(item.number || " ");
+      expect(field(view.container, "Número")).toBe(item.number || "");
       expect(field(view.container, "Complemento")).toBe(item.complement || " ");
       view.unmount();
     }
@@ -128,8 +128,11 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     for (let question = 1; question <= 15; question += 1) {
       expect(container.querySelector(`[data-question="${question}"]`)).not.toBeNull();
     }
-    expect(field(container, "Nome social")).toBe(" ");
+    expect(field(container, "Nome social")).toBe("");
     expect(field(container, "Médico credenciado")).toBe(" ");
+    const emptyCheckboxes = Array.from(container.querySelectorAll(".doc2027-checkbox"));
+    expect(emptyCheckboxes.length).toBeGreaterThan(0);
+    expect(emptyCheckboxes.every((checkbox) => checkbox.textContent === "")).toBe(true);
   });
 
   it("não presume estado ou prefeitura quando só o uso do transporte está cadastrado", () => {
@@ -159,6 +162,63 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     expect(field(container, "Hospital indicado pela família")).toBe("Hospital da Família Exemplo");
     expect(field(container, "Médico credenciado")).toBe(" ");
     expect(field(container, "Tipo sanguíneo")).toBe("O POSITIVO");
+  });
+
+  it("mantém um caractere por quadrinho, com espaços vazios diferenciados", () => {
+    const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
+    const name = container.querySelector('[data-grid-label="Nome (como no documento)"]');
+    const cpf = container.querySelector('.doc2027-enrollment [data-grid-label="CPF"]');
+    const birth = container.querySelector('.doc2027-enrollment [data-grid-label="Data de nascimento"]');
+
+    expect(name?.querySelectorAll(".doc2027-char-cell")).toHaveLength(48);
+    expect(name?.textContent).toBe("Aluna Exemplo da Silva");
+    expect(name?.querySelector('[data-cell-index="5"]')).toHaveAttribute("data-space", "true");
+    expect(name?.querySelector('[data-cell-index="5"]')?.textContent).toBe(" ");
+    expect(cpf?.querySelectorAll(".doc2027-char-cell")).toHaveLength(14);
+    expect(cpf?.textContent).toBe("123.456.789-01");
+    expect(birth?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
+    expect(birth?.textContent).toBe("20/05/2010");
+  });
+
+  it("acrescenta outra linha de quadrinhos em vez de truncar nomes longos", () => {
+    const longName = "Maria Antonieta de Albuquerque e Souza da Silva Santos";
+    const { container } = render(<EnrollmentDocumentPreview data={{ ...completeData, student: longName }} />);
+    const name = container.querySelector('[data-grid-label="Nome (como no documento)"]');
+
+    expect(name).toHaveAttribute("data-grid-columns", "48");
+    expect(name?.querySelectorAll(".doc2027-char-cell")).toHaveLength(96);
+    expect(name?.textContent).toBe(longName);
+  });
+
+  it("mantém textos longos em caixas retangulares e não em linhas simples", () => {
+    const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
+
+    expect(container.querySelector(".doc2027-field-box .doc2027-field-value")).not.toBeNull();
+    expect(container.querySelectorAll(".doc2027-field:not(.doc2027-field-box):not(.doc2027-field-cells)")).toHaveLength(0);
+    expect(field(container, "E-mail cadastrado")).toBe("aluna@example.com");
+    expect(field(container, "Hospital credenciado")).toBe("Hospital Credenciado Exemplo");
+  });
+
+  it("usa quadrinhos nas identificações das folhas 2 e 3 e nas datas de assinatura", () => {
+    const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
+
+    expect(container.querySelector('[data-grid-label="Nome do estudante"]')?.textContent).toBe(completeData.student);
+    expect(container.querySelector('.doc2027-health [data-grid-label="Nome"]')?.textContent).toBe(completeData.student);
+    expect(container.querySelector('.doc2027-health [data-grid-label="Data de nascimento"]')?.textContent).toBe("20/05/2010");
+    expect(container.querySelector('[data-grid-label="Data da assinatura do responsável"]')?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
+    expect(container.querySelector('[data-grid-label="Data da assinatura do servidor"]')?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
+  });
+
+  it("usa exclusivamente quadrados para as opções e coloca X somente na resposta cadastrada", () => {
+    const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
+    const choices = Array.from(container.querySelectorAll("[data-choice]"));
+
+    expect(choices.length).toBeGreaterThan(0);
+    for (const option of choices) {
+      const checkbox = option.querySelector(".doc2027-checkbox");
+      expect(checkbox).not.toBeNull();
+      expect(checkbox?.textContent).toBe(option.getAttribute("data-checked") === "true" ? "X" : "");
+    }
   });
 
   it("usa a mesma prévia de três folhas ao imprimir ou salvar em PDF", () => {

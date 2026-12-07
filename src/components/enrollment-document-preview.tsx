@@ -136,19 +136,56 @@ function splitAddress(address?: string) {
   };
 }
 
+function CharacterGrid({ label, value, columns }: { label: string; value: string; columns: number }) {
+  const characters = Array.from(value);
+  const cellCount = Math.max(columns, Math.ceil(characters.length / columns) * columns);
+
+  return (
+    <span
+      className="doc2027-char-grid doc2027-field-value"
+      data-grid-label={label}
+      data-grid-value={value}
+      data-grid-columns={columns}
+      aria-label={`${label}: ${value}`}
+      style={{ "--doc2027-cells": columns } as React.CSSProperties}
+    >
+      {Array.from({ length: cellCount }, (_, index) => {
+        const character = characters[index] || "";
+        const isSpace = character === " ";
+        return (
+          <span
+            className={`doc2027-char-cell${isSpace ? " doc2027-char-space" : ""}`}
+            data-cell-index={index}
+            data-space={isSpace ? "true" : "false"}
+            aria-hidden="true"
+            key={index}
+          >
+            {character}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 function Field({
   label,
   children,
   className = "",
+  cells,
 }: {
   label: string;
   children?: React.ReactNode;
   className?: string;
+  cells?: number;
 }) {
+  const value = typeof children === "string" ? children : "";
   return (
-    <div className={`doc2027-field ${className}`}>
+    <div className={`doc2027-field ${cells ? "doc2027-field-cells" : "doc2027-field-box"} ${className}`}>
       <span className="doc2027-field-label">{label}:</span>
-      <span className="doc2027-field-value">{children || "\u00a0"}</span>
+      {cells
+        ? <CharacterGrid label={label} value={value} columns={cells} />
+        : <span className="doc2027-field-value">{children || "\u00a0"}</span>}
     </div>
   );
 }
@@ -309,18 +346,18 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
         </div>
 
         <SectionTitle number="1">DADOS DO SISTEMA</SectionTitle>
-        <Field label="Nome (como no documento)">{text(data.student)}</Field>
-        <Field label="Nome social">{text(data.socialName)}</Field>
+        <Field label="Nome (como no documento)" cells={48}>{text(data.student)}</Field>
+        <Field label="Nome social" cells={48}>{text(data.socialName)}</Field>
         <div className="doc2027-grid doc2027-cols-3">
-          <Field label="Nº de inscrição">{text(data.protocol)}</Field>
-          <Field label="CPF">{formatCpf(data.cpf)}</Field>
-          <Field label="Data de nascimento">{formatDate(data.birth)}</Field>
-          <Field label="Turno">{text(data.shift)}</Field>
+          <Field label="Nº de inscrição" cells={16}>{text(data.protocol)}</Field>
+          <Field label="CPF" cells={14}>{formatCpf(data.cpf)}</Field>
+          <Field label="Data de nascimento" cells={10}>{formatDate(data.birth)}</Field>
+          <Field label="Turno" cells={12}>{text(data.shift)}</Field>
           <Field label="Escola" className="doc2027-span-2">{SCHOOL_NAME}</Field>
           <Field label="Cota">{quota}</Field>
           <Field label="Curso" className="doc2027-span-2">{text(data.course)}</Field>
           <Field label="E-mail cadastrado" className="doc2027-span-2">{text(data.email)}</Field>
-          <Field label="Celular cadastrado">{text(data.phone)}</Field>
+          <Field label="Celular cadastrado" cells={15}>{text(data.phone)}</Field>
         </div>
 
         <SectionTitle number="2">DADOS DO ESTUDANTE</SectionTitle>
@@ -331,16 +368,16 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
           selected={text(data.race)}
         />
         <div className="doc2027-grid doc2027-cols-2">
-          <Field label="Responsável I">{text(data.mother)}</Field>
+          <Field label="Responsável I" cells={26}>{text(data.mother)}</Field>
           <Field label="Profissão do responsável I">{text(data.motherOccupation)}</Field>
-          <Field label="Responsável II">{text(data.father)}</Field>
+          <Field label="Responsável II" cells={26}>{text(data.father)}</Field>
           <Field label="Profissão do responsável II">{text(data.fatherOccupation)}</Field>
         </div>
         <ChoiceLine label="Nacionalidade:" options={["Brasileira", "Estrangeira"]} />
-        <Field label="Se estrangeira, informe o país" />
+        <Field label="Se estrangeira, informe o país" cells={24} />
         <div className="doc2027-grid doc2027-cols-2">
-          <Field label="Município de nascimento">{text(data.birthplace)}</Field>
-          <Field label="UF">{text(data.birthplaceUf)}</Field>
+          <Field label="Município de nascimento" cells={24}>{text(data.birthplace)}</Field>
+          <Field label="UF" cells={2}>{text(data.birthplaceUf)}</Field>
         </div>
         <ChoiceLine
           label="Tem deficiência, transtorno ou altas habilidades?"
@@ -360,16 +397,16 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
 
         <SectionTitle number="3">ENDEREÇO E CONTATO</SectionTitle>
         <div className="doc2027-grid doc2027-cols-3">
-          <Field label="CEP">{text(data.cep)}</Field>
-          <Field label="Número">{address.number}</Field>
+          <Field label="CEP" cells={9}>{text(data.cep)}</Field>
+          <Field label="Número" cells={8}>{address.number}</Field>
           <Field label="Complemento">{address.complement}</Field>
         </div>
         <Field label="Rua/Avenida (sem número)">{address.street}</Field>
         <div className="doc2027-grid doc2027-cols-2">
-          <Field label="Bairro">{text(data.neighborhood)}</Field>
-          <Field label="Telefone de contato">{text(data.phone)}</Field>
-          <Field label="Município">{city}</Field>
-          <Field label="UF">{text(data.state)}</Field>
+          <Field label="Bairro" cells={24}>{text(data.neighborhood)}</Field>
+          <Field label="Telefone de contato" cells={15}>{text(data.phone)}</Field>
+          <Field label="Município" cells={24}>{city}</Field>
+          <Field label="UF" cells={2}>{text(data.state)}</Field>
         </div>
         <ChoiceLine label="Zona:" options={["Urbana", "Rural"]} />
 
@@ -379,7 +416,7 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
           options={["Pai", "Mãe", "Outra pessoa", "O próprio estudante (18 anos ou mais)"]}
           selected={guardianKind}
         />
-        <Field label="Nome do responsável, se outra pessoa">
+        <Field label="Nome do responsável, se outra pessoa" cells={48}>
           {guardianKind === "Outra pessoa" ? text(data.guardian) : ""}
         </Field>
         <ChoiceLine label="Recebe escolarização em outro espaço?" options={["Não", "Em hospital", "Em domicílio"]} />
@@ -405,16 +442,22 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
           <DocumentLine id="historico" label="Histórico escolar (ou declaração de conclusão do 9º ano)" delivered={delivered("ficha_18")} />
         </div>
         <div className="doc2027-signatures">
-          <div><span>Assinatura do responsável/estudante maior</span><small>Data: ____/____/________</small></div>
-          <div><span>Assinatura do(a) servidor(a) da escola</span><small>Data: ____/____/________</small></div>
+          <div>
+            <span>Assinatura do responsável/estudante maior</span>
+            <small>Data: <CharacterGrid label="Data da assinatura do responsável" value="" columns={10} /></small>
+          </div>
+          <div>
+            <span>Assinatura do(a) servidor(a) da escola</span>
+            <small>Data: <CharacterGrid label="Data da assinatura do servidor" value="" columns={10} /></small>
+          </div>
         </div>
       </article>
 
       <article className="doc2027-sheet doc2027-socioeconomic" aria-label="Página 2 — Questionário socioeconômico">
         <Header title="Questionário socioeconômico" sheet="FOLHA 2 — VERSO" />
         <div className="doc2027-student-strip">
-          <span>Estudante: <b>{text(data.student)}</b></span>
-          <span>Inscrição: <b>{text(data.protocol)}</b></span>
+          <Field label="Nome do estudante" cells={40}>{text(data.student)}</Field>
+          <Field label="Nº de inscrição" cells={16}>{text(data.protocol)}</Field>
         </div>
 
         <Question number={1} title="Estado civil">
@@ -477,7 +520,10 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
 
         <section className="doc2027-school-conference">
           <h2>PARA USO DA ESCOLA</h2>
-          <p>Matrícula registrada no sistema em ____/____/________, por ________________________________________________.</p>
+          <div className="doc2027-school-registration">
+            <Field label="Matrícula registrada no sistema em" cells={10} />
+            <Field label="Registrado por" cells={36} />
+          </div>
           <span>Conferência da cota:</span>
           <Choice label="Comprovada" checked={false} />
           <Choice label="Não comprovada" checked={false} />
@@ -491,13 +537,13 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
         <SectionTitle number="1">ESTUDANTE</SectionTitle>
         <Field label="Escola">{SCHOOL_NAME}</Field>
         <div className="doc2027-grid doc2027-cols-2">
-          <Field label="Nº de inscrição">{text(data.protocol)}</Field>
-          <Field label="Data de nascimento">{formatDate(data.birth)}</Field>
+          <Field label="Nº de inscrição" cells={16}>{text(data.protocol)}</Field>
+          <Field label="Data de nascimento" cells={10}>{formatDate(data.birth)}</Field>
         </div>
-        <Field label="Nome">{text(data.student)}</Field>
+        <Field label="Nome" cells={48}>{text(data.student)}</Field>
         <div className="doc2027-grid doc2027-cols-2">
           <div className="doc2027-health-sex"><strong>Sexo:</strong><Choice label="M" checked={sameChoice(data.sex, "Masculino")} /><Choice label="F" checked={sameChoice(data.sex, "Feminino")} /></div>
-          <Field label="Fone">{text(data.phone)}</Field>
+          <Field label="Fone" cells={15}>{text(data.phone)}</Field>
         </div>
 
         <SectionTitle number="2">DADOS MÉDICOS</SectionTitle>
@@ -509,11 +555,11 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
         <Field label="Qual">{text(data.allergyDetails)}</Field>
         <ChoiceLine label="Medicação controlada:" options={["Sim", "Não"]} selected={text(data.medication)} />
         <Field label="Qual">{text(data.medicationDetails)}</Field>
-        <Field label="Tipo sanguíneo">{blood}</Field>
-        <Field label="Contato de emergência (nome)">{text(data.emergencyName)}</Field>
+        <Field label="Tipo sanguíneo" cells={10}>{blood}</Field>
+        <Field label="Contato de emergência (nome)" cells={40}>{text(data.emergencyName)}</Field>
         <div className="doc2027-grid doc2027-cols-2">
-          <Field label="Parentesco">{text(data.emergencyRelation)}</Field>
-          <Field label="Fone">{text(data.emergencyContact)}</Field>
+          <Field label="Parentesco" cells={20}>{text(data.emergencyRelation)}</Field>
+          <Field label="Fone" cells={15}>{text(data.emergencyContact)}</Field>
         </div>
         <ChoiceLine
           label="Existe algum dado de saúde que deve ser informado à escola?"
@@ -525,7 +571,10 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
           <strong>Observação:</strong>
           <p>{HEALTH_OBSERVATION}</p>
         </div>
-        <p className="doc2027-health-date">{city || "________________________"}, {currentDate()}</p>
+        <div className="doc2027-health-date">
+          <Field label="Cidade" cells={24}>{city}</Field>
+          <Field label="Data" cells={24}>{currentDate()}</Field>
+        </div>
         <div className="doc2027-health-signature">Assinatura do(a) responsável</div>
       </article>
     </div>

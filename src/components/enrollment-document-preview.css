@@ -159,25 +159,71 @@
 .doc2027-span-2 { grid-column: span 2; }
 
 .doc2027-field {
-  align-items: baseline;
-  border-bottom: .6px solid #4b5563;
-  display: flex;
-  gap: 4px;
-  min-height: 4.4mm;
-  overflow-wrap: anywhere;
-  padding: .5mm 0 .3mm;
+  display: block;
+  margin: 0 0 .8mm;
+  min-width: 0;
 }
 
 .doc2027-field-label {
-  flex: 0 0 auto;
-  font-size: 8px;
+  display: block;
+  font-size: 7.5px;
   font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: .5mm;
 }
 
 .doc2027-field-value {
-  flex: 1;
-  font-size: 9px;
+  font-size: 8px;
   min-width: 0;
+}
+
+.doc2027-field-box {
+  border: .7px solid var(--doc2027-ink);
+  min-height: 7mm;
+  overflow-wrap: anywhere;
+  padding: .8mm 1.2mm;
+}
+
+.doc2027-field-box .doc2027-field-value {
+  display: block;
+  min-height: 3.2mm;
+  white-space: pre-wrap;
+}
+
+.doc2027-field-cells {
+  min-height: 7mm;
+}
+
+.doc2027-char-grid {
+  border-left: .6px solid var(--doc2027-ink);
+  border-top: .6px solid var(--doc2027-ink);
+  display: grid;
+  grid-template-columns: repeat(var(--doc2027-cells), minmax(0, 3.4mm));
+  line-height: 1;
+  max-width: 100%;
+  width: max-content;
+}
+
+.doc2027-char-cell {
+  align-items: center;
+  aspect-ratio: 1;
+  border-bottom: .6px solid var(--doc2027-ink);
+  border-right: .6px solid var(--doc2027-ink);
+  display: flex;
+  font-size: 7px;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  white-space: pre;
+}
+
+.doc2027-char-space {
+  background: #e5e7eb;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
 
 .doc2027-choice-line {
@@ -212,7 +258,9 @@
 
 .doc2027-checkbox {
   align-items: center;
+  background: #fff;
   border: 1px solid var(--doc2027-ink);
+  border-radius: 0;
   display: inline-flex;
   flex: 0 0 auto;
   font-family: Arial, Helvetica, sans-serif;
@@ -221,6 +269,8 @@
   height: 3.2mm;
   justify-content: center;
   line-height: 1;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
   width: 3.2mm;
 }
 
@@ -286,16 +336,24 @@
 }
 
 .doc2027-signatures small {
-  display: block;
+  align-items: flex-end;
+  display: flex;
   font-size: 7px;
   font-weight: 400;
+  gap: 1.5mm;
+  justify-content: center;
   margin-top: 2mm;
 }
 
+.doc2027-signatures .doc2027-char-grid {
+  flex: 0 0 34mm;
+  width: 34mm;
+}
+
 .doc2027-student-strip {
-  display: flex;
-  font-size: 8px;
-  justify-content: space-between;
+  display: grid;
+  gap: 4mm;
+  grid-template-columns: minmax(0, 1fr) 58mm;
   margin: 1.5mm 0 1mm;
 }
 
@@ -382,8 +440,15 @@
   text-align: center;
 }
 
-.doc2027-school-conference p {
-  margin: 0 0 1mm;
+.doc2027-school-registration {
+  display: grid;
+  gap: 4mm;
+  grid-template-columns: 62mm minmax(0, 1fr);
+  margin-bottom: 1.5mm;
+}
+
+.doc2027-school-registration .doc2027-field {
+  margin-bottom: 0;
 }
 
 .doc2027-school-conference > span {
@@ -443,9 +508,10 @@
 }
 
 .doc2027-health-date {
-  font-size: 10px;
-  margin: 18mm 0 12mm;
-  text-align: center;
+  display: grid;
+  gap: 5mm;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 12mm 0 10mm;
 }
 
 .doc2027-health-signature {
@@ -456,6 +522,18 @@
   padding-top: 2mm;
   text-align: center;
   width: 105mm;
+}
+
+.doc2027-enrollment .doc2027-field {
+  margin-bottom: .5mm;
+}
+
+.doc2027-enrollment .doc2027-section {
+  margin: 1.4mm 0 .8mm;
+}
+
+.doc2027-enrollment .doc2027-signatures {
+  margin-top: 4mm;
 }
 
 @media (max-width: 900px) {
