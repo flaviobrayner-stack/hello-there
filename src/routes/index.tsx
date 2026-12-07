@@ -164,6 +164,8 @@ function toEnrollmentDocumentPreviewData(s: StudentInfo): EnrollmentDocumentData
     neighborhood: s.neighborhood,
     city: s.city,
     state: s.uf,
+    residenceZone: s.residenceZone,
+    schoolTransportProvider: s.schoolTransportProvider || (s.usesSchoolTransport ? "Estado" : "Não"),
     cep: s.cep,
     race: s.race,
     pcd: s.isPcd ? "Sim" : "Não",
@@ -220,6 +222,7 @@ function toEnrollmentDocumentPreviewData(s: StudentInfo): EnrollmentDocumentData
     emergencyUseGuardian: s.health.useGuardianAsEmergencyContact ? "Sim" : "Não",
     healthNotes: s.health.hasOtherHealthCondition ? "Sim" : "Não",
     healthNotesDetails: s.health.otherHealthConditionDetails,
+    finalObservation: s.health.finalObservation,
     deliveredDocuments: s.documents.filter((d) => d.status === "Entregue" || d.status === "Conferido").map((d) => d.type),
   };
   // Com exactOptionalPropertyTypes, campos sem valor são omitidos em vez de
