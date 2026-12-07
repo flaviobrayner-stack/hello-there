@@ -1105,7 +1105,6 @@ function Index() {
                                   <Printer size={13} />
                                   PDF
                                 </button>
-
                                 <button
                                   onClick={() => {
                                     setEditingStudent(s);
