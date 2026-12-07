@@ -65,6 +65,7 @@ import {
   EnrollmentDocumentPreview,
   type EnrollmentDocumentData,
 } from "../components/enrollment-document-preview";
+import { NewEnrollmentSocioeconomicPreview } from "../components/new-enrollment-socioeconomic-preview";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -325,6 +326,7 @@ function Index() {
 
   // Modals
   const [pdfDialogOpen, setPdfDialogOpen] = useState(false);
+  const [newPdfDialogOpen, setNewPdfDialogOpen] = useState(false);
   const [selectedPdfEnrollment, setSelectedPdfEnrollment] = useState<EnrollmentData>(() =>
     studentToEnrollmentData(initialStudents[0]!),
   );
@@ -1106,6 +1108,14 @@ function Index() {
                                   PDF
                                 </button>
                                 <button
+                                  onClick={() => { setSelectedPdfEnrollment(studentToEnrollmentData(s)); setNewPdfDialogOpen(true); }}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  title="Imprimir separadamente a nova ficha de matrícula e o questionário socioeconômico"
+                                >
+                                  <Printer size={13} />
+                                  Nova ficha
+                                </button>
+                                <button
                                   onClick={() => {
                                     setEditingStudent(s);
                                     setSection("nova");
@@ -1842,6 +1852,24 @@ function Index() {
         );
       })()}
 
+      {newPdfDialogOpen && (() => {
+        const selectedStudent = students.find((student) => student.protocol === selectedPdfEnrollment.id) || students[0];
+        if (!selectedStudent) return null;
+        return (
+          <div className="new-pdf-print-modal fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 p-4">
+            <div className="mx-auto my-4 max-w-5xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
+              <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">Novo modelo — Ficha de matrícula e questionário socioeconômico</h2>
+                  <p className="text-xs text-slate-500">Documento adicional e separado. A impressão anterior permanece disponível sem alterações.</p>
+                </div>
+                <button type="button" onClick={() => setNewPdfDialogOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Fechar</button>
+              </div>
+              <NewEnrollmentSocioeconomicPreview data={toEnrollmentDocumentPreviewData(selectedStudent)} />
+            </div>
+          </div>
+        );
+      })()}
       {/* Admin Users Modal */}
       <AdminUsersDialog
         isOpen={usersDialogOpen}
