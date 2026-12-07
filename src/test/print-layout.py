@@ -35,6 +35,11 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
                 "birth": "2009-04-12",
                 "phone": "(81) 98765-4321",
                 "course": "Redes de Computadores",
+                "sex": "Feminino",
+                "race": "Parda",
+                "allergy": "Sim",
+                "allergyDetails": "Dipirona",
+                "deliveredDocuments": ["rg_cpf_estudante"],
             }
             renderer.write_text(
                 'import React from "react";\n'
@@ -59,7 +64,9 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
                         with self.subTest(viewport_width=width):
                             page = await browser.new_page(viewport={"width": width, "height": 1800})
                             await page.goto(html.as_uri(), wait_until="load")
+                            await self.check_values_and_selections(page)
                             await page.emulate_media(media="print")
+                            await self.check_values_and_selections(page)
                             metrics = await page.locator(".doc2027-sheet").evaluate_all("""nodes => nodes.map(node => {
                                 const bounds = node.getBoundingClientRect();
                                 const bottom = Math.max(...Array.from(node.querySelectorAll('*'), child => child.getBoundingClientRect().bottom));
@@ -85,6 +92,31 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
                             await page.close()
                 finally:
                     await browser.close()
+
+    async def check_values_and_selections(self, page):
+        values = await page.locator(".doc2027-field-value").evaluate_all("""nodes => nodes.map(node => ({
+            text: node.textContent, weight: getComputedStyle(node).fontWeight
+        }))""")
+        self.assertTrue(any(value["text"] == "REDES DE COMPUTADORES" for value in values))
+        for value in values:
+            self.assertEqual(value["text"], value["text"].upper())
+            self.assertGreaterEqual(int(value["weight"]), 700)
+        selections = await page.locator(".doc2027-checkbox").evaluate_all("""nodes => nodes.map(node => ({
+            text: node.textContent, selected: node.parentElement.dataset.checked === 'true',
+            background: getComputedStyle(node).backgroundColor,
+            border: getComputedStyle(node).borderTopColor
+        }))""")
+        self.assertTrue(any(selection["selected"] for selection in selections))
+        for selection in selections:
+            self.assertEqual(selection["text"], "")
+            self.assertEqual(selection["background"], "rgb(0, 0, 0)" if selection["selected"] else "rgb(255, 255, 255)")
+            self.assertEqual(selection["border"], "rgb(0, 0, 0)")
+        cells = await page.locator(".doc2027-char-cell").evaluate_all("""nodes => nodes.map(node => ({
+            weight: getComputedStyle(node).fontWeight, background: getComputedStyle(node).backgroundColor
+        }))""")
+        for cell in cells:
+            self.assertGreaterEqual(int(cell["weight"]), 700)
+            self.assertNotEqual(cell["background"], "rgb(0, 0, 0)")
 
 
 if __name__ == "__main__":

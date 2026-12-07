@@ -81,13 +81,13 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
   it("preenche os dados cadastrados e separa rua, número e complemento", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
 
-    expect(field(container, "Nome (como no documento)")).toBe("Aluna Exemplo da Silva");
+    expect(field(container, "Nome (como no documento)")).toBe("ALUNA EXEMPLO DA SILVA");
     expect(field(container, "CPF")).toBe("123.456.789-01");
     expect(field(container, "Data de nascimento")).toBe("20/05/2010");
-    expect(field(container, "Rua/Avenida (sem número)")).toBe("Rua das Flores");
+    expect(field(container, "Rua/Avenida (sem número)")).toBe("RUA DAS FLORES");
     expect(field(container, "Número")).toBe("145");
-    expect(field(container, "Complemento")).toBe("Apartamento 101");
-    expect(field(container, "Cota")).toBe("Escola Pública");
+    expect(field(container, "Complemento")).toBe("APARTAMENTO 101");
+    expect(field(container, "Cota")).toBe("ESCOLA PÚBLICA");
   });
 
   it("preserva números de endereço com espaço, barra ou prefixo e não descarta formatos não reconhecidos", () => {
@@ -100,9 +100,9 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
 
     for (const item of cases) {
       const view = render(<EnrollmentDocumentPreview data={{ ...completeData, address: item.address }} />);
-      expect(field(view.container, "Rua/Avenida (sem número)")).toBe(item.street);
+      expect(field(view.container, "Rua/Avenida (sem número)")).toBe(item.street.toLocaleUpperCase("pt-BR"));
       expect(field(view.container, "Número")).toBe(item.number || "");
-      expect(field(view.container, "Complemento")).toBe(item.complement || " ");
+      expect(field(view.container, "Complemento")).toBe(item.complement.toLocaleUpperCase("pt-BR") || " ");
       view.unmount();
     }
   });
@@ -118,7 +118,7 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     expect(choice(container, 1, "Casado")).toHaveAttribute("data-checked", "true");
     expect(choice(container, 1, "Solteiro")).toHaveAttribute("data-checked", "false");
     expect(container.querySelector('[data-choice="Outra pessoa"]')).toHaveAttribute("data-checked", "true");
-    expect(field(container, "Nome do responsável, se outra pessoa")).toBe("Tia Exemplo");
+    expect(field(container, "Nome do responsável, se outra pessoa")).toBe("TIA EXEMPLO");
   });
 
   it("não inventa respostas quando o cadastro está vazio", () => {
@@ -158,8 +158,8 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
   it("usa os dados de saúde existentes e mantém o médico credenciado em branco", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
 
-    expect(field(container, "Hospital credenciado")).toBe("Hospital Credenciado Exemplo");
-    expect(field(container, "Hospital indicado pela família")).toBe("Hospital da Família Exemplo");
+    expect(field(container, "Hospital credenciado")).toBe("HOSPITAL CREDENCIADO EXEMPLO");
+    expect(field(container, "Hospital indicado pela família")).toBe("HOSPITAL DA FAMÍLIA EXEMPLO");
     expect(field(container, "Médico credenciado")).toBe(" ");
     expect(field(container, "Tipo sanguíneo")).toBe("O POSITIVO");
   });
@@ -171,7 +171,7 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     const birth = container.querySelector('.doc2027-enrollment [data-grid-label="Data de nascimento"]');
 
     expect(name?.querySelectorAll(".doc2027-char-cell")).toHaveLength(48);
-    expect(name?.textContent).toBe("Aluna Exemplo da Silva");
+    expect(name?.textContent).toBe("ALUNA EXEMPLO DA SILVA");
     expect(name?.querySelector('[data-cell-index="5"]')).toHaveAttribute("data-space", "true");
     expect(name?.querySelector('[data-cell-index="5"]')?.textContent).toBe(" ");
     expect(cpf?.querySelectorAll(".doc2027-char-cell")).toHaveLength(14);
@@ -187,7 +187,7 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
 
     expect(name).toHaveAttribute("data-grid-columns", "48");
     expect(name?.querySelectorAll(".doc2027-char-cell")).toHaveLength(96);
-    expect(name?.textContent).toBe(longName);
+    expect(name?.textContent).toBe(longName.toLocaleUpperCase("pt-BR"));
   });
 
   it("mantém textos longos em caixas retangulares e não em linhas simples", () => {
@@ -195,21 +195,21 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
 
     expect(container.querySelector(".doc2027-field-box .doc2027-field-value")).not.toBeNull();
     expect(container.querySelectorAll(".doc2027-field:not(.doc2027-field-box):not(.doc2027-field-cells)")).toHaveLength(0);
-    expect(field(container, "E-mail cadastrado")).toBe("aluna@example.com");
-    expect(field(container, "Hospital credenciado")).toBe("Hospital Credenciado Exemplo");
+    expect(field(container, "E-mail cadastrado")).toBe("ALUNA@EXAMPLE.COM");
+    expect(field(container, "Hospital credenciado")).toBe("HOSPITAL CREDENCIADO EXEMPLO");
   });
 
   it("usa quadrinhos nas identificações das folhas 2 e 3 e nas datas de assinatura", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
 
-    expect(container.querySelector('[data-grid-label="Nome do estudante"]')?.textContent).toBe(completeData.student);
-    expect(container.querySelector('.doc2027-health [data-grid-label="Nome"]')?.textContent).toBe(completeData.student);
+    expect(container.querySelector('[data-grid-label="Nome do estudante"]')?.textContent).toBe(completeData.student?.toLocaleUpperCase("pt-BR"));
+    expect(container.querySelector('.doc2027-health [data-grid-label="Nome"]')?.textContent).toBe(completeData.student?.toLocaleUpperCase("pt-BR"));
     expect(container.querySelector('.doc2027-health [data-grid-label="Data de nascimento"]')?.textContent).toBe("20/05/2010");
     expect(container.querySelector('[data-grid-label="Data da assinatura do responsável"]')?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
     expect(container.querySelector('[data-grid-label="Data da assinatura do servidor"]')?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
   });
 
-  it("usa exclusivamente quadrados para as opções e coloca X somente na resposta cadastrada", () => {
+  it("mantém todas as seleções sem X ou texto interno", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
     const choices = Array.from(container.querySelectorAll("[data-choice]"));
 
@@ -217,8 +217,18 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     for (const option of choices) {
       const checkbox = option.querySelector(".doc2027-checkbox");
       expect(checkbox).not.toBeNull();
-      expect(checkbox?.textContent).toBe(option.getAttribute("data-checked") === "true" ? "X" : "");
+      expect(checkbox?.textContent).toBe("");
     }
+  });
+
+  it("transforma os dados apenas na renderização e preserva o cadastro original", () => {
+    const original = structuredClone(completeData);
+    const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
+    expect(field(container, "Curso")).toBe("ADMINISTRAÇÃO");
+    expect(field(container, "E-mail cadastrado")).toBe("ALUNA@EXAMPLE.COM");
+    expect(field(container, "Contato de emergência (nome)")).toBe("CONTATO EXEMPLO");
+    expect(field(container, "Qual")).toBe("DIPIRONA");
+    expect(completeData).toEqual(original);
   });
 
   it("usa a mesma prévia de três folhas ao imprimir ou salvar em PDF", () => {

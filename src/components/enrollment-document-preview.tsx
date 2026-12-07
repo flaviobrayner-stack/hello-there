@@ -137,16 +137,17 @@ function splitAddress(address?: string) {
 }
 
 function CharacterGrid({ label, value, columns }: { label: string; value: string; columns: number }) {
-  const characters = Array.from(value);
+  const displayValue = value.toLocaleUpperCase("pt-BR");
+  const characters = Array.from(displayValue);
   const cellCount = Math.max(columns, Math.ceil(characters.length / columns) * columns);
 
   return (
     <span
       className="doc2027-char-grid doc2027-field-value"
       data-grid-label={label}
-      data-grid-value={value}
+      data-grid-value={displayValue}
       data-grid-columns={columns}
-      aria-label={`${label}: ${value}`}
+      aria-label={`${label}: ${displayValue}`}
       style={{ "--doc2027-cells": columns } as React.CSSProperties}
     >
       {Array.from({ length: cellCount }, (_, index) => {
@@ -185,7 +186,7 @@ function Field({
       <span className="doc2027-field-label">{label}:</span>
       {cells
         ? <CharacterGrid label={label} value={value} columns={cells} />
-        : <span className="doc2027-field-value">{children || "\u00a0"}</span>}
+        : <span className="doc2027-field-value">{value ? value.toLocaleUpperCase("pt-BR") : children || "\u00a0"}</span>}
     </div>
   );
 }
@@ -193,7 +194,7 @@ function Field({
 function Choice({ label, checked }: { label: string; checked: boolean }) {
   return (
     <span className="doc2027-choice" data-choice={label} data-checked={checked ? "true" : "false"}>
-      <span className="doc2027-checkbox" aria-hidden="true">{checked ? "X" : ""}</span>
+      <span className="doc2027-checkbox" aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
@@ -258,7 +259,7 @@ function SectionTitle({ number, children }: { number: string; children: string }
 function DocumentLine({ id, label, delivered }: { id: string; label: string; delivered: boolean }) {
   return (
     <div className="doc2027-document" data-document={id} data-checked={delivered ? "true" : "false"}>
-      <span className="doc2027-checkbox" aria-hidden="true">{delivered ? "X" : ""}</span>
+      <span className="doc2027-checkbox" aria-hidden="true" />
       <span>{label}</span>
     </div>
   );
@@ -341,7 +342,7 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
       <article className="doc2027-sheet doc2027-enrollment" aria-label="Página 1 — Ficha de matrícula">
         <Header title="Ficha de matrícula" sheet="FOLHA 1 — FRENTE" />
         <div className="doc2027-enrollment-meta">
-          <span>INSCRIÇÃO Nº <b>{text(data.protocol)}</b></span>
+          <span>INSCRIÇÃO Nº <b className="doc2027-field-value">{text(data.protocol).toLocaleUpperCase("pt-BR")}</b></span>
           <span className="doc2027-school-use">USO DA ESCOLA</span>
         </div>
 

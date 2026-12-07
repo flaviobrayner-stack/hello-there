@@ -1,5 +1,7 @@
 .doc2027-preview {
   --doc2027-ink: #111;
+  --doc2027-selection: #000;
+  --doc2027-paper: #fff;
   color: var(--doc2027-ink);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 10px;
@@ -174,6 +176,7 @@
 
 .doc2027-field-value {
   font-size: 8px;
+  font-weight: 700;
   min-width: 0;
 }
 
@@ -211,7 +214,7 @@
   border-right: .6px solid var(--doc2027-ink);
   display: flex;
   font-size: 7px;
-  font-weight: 600;
+  font-weight: 700;
   justify-content: center;
   min-height: 0;
   min-width: 0;
@@ -258,8 +261,8 @@
 
 .doc2027-checkbox {
   align-items: center;
-  background: #fff;
-  border: 1px solid var(--doc2027-ink);
+  background: var(--doc2027-paper);
+  border: 1px solid var(--doc2027-selection);
   border-radius: 0;
   display: inline-flex;
   flex: 0 0 auto;
@@ -272,6 +275,11 @@
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
   width: 3.2mm;
+}
+
+.doc2027-choice[data-checked="true"] > .doc2027-checkbox,
+.doc2027-document[data-checked="true"] > .doc2027-checkbox {
+  background: var(--doc2027-selection);
 }
 
 .doc2027-disabilities {
