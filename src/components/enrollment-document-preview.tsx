@@ -126,7 +126,7 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
       </header>
       <NewSection>1. DADOS DO SISTEMA</NewSection>
       <div className="new-grid two"><NewField label="NOME (COMO NO DOCUMENTO)" value={data.student}/><NewField label="NOME SOCIAL" value={data.socialName}/></div>
-      <div className="new-grid four"><NewField label="Nº DE INSCRIÇÃO" value={data.protocol}/><NewField label="CPF" value={data.cpf}/><NewField label="DATA DE NASCIMENTO" value={datePt(data.birth)}/><NewField label="TURNO" value={data.shift}/></div>
+      <div className="new-grid four"><NewField label="Nº DE INSCRIÇÃO" value={data.protocol}/><NewField label="CPF" value={data.cpf}/><NewField label="DATA DE NASCIMENTO" value={fieldText(data.birth) ? datePt(data.birth) : ""}/><NewField label="TURNO" value={data.shift}/></div>
       <div className="new-grid two"><NewField label="ESCOLA" value="Escola Técnica Estadual Maria José Vasconcelos"/><NewField label="COTA" value={data.cotista === "Sim" ? data.quota : "Não cotista"}/></div>
       <div className="new-grid three"><NewField label="CURSO" value={data.course}/><NewField label="E-MAIL CADASTRADO" value={data.email}/><NewField label="CELULAR CADASTRADO" value={data.phone}/></div>
       <NewSection>2. DADOS DO ESTUDANTE <small>(letra de forma; marque com X)</small></NewSection>
@@ -174,7 +174,7 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
       <NewField label="NOME DO(A) ESTUDANTE" value={data.student}/>
       <div className="new-grid three"><NewField label="DATA DE NASCIMENTO" value={datePt(data.birth)}/><div className="new-field"><span>SEXO</span><div className="new-inline"><NewMark checked={data.sex === "Masculino"} label="M"/><NewMark checked={data.sex === "Feminino"} label="F"/></div></div><NewField label="FONE" value={data.phone}/></div>
       <NewSection>2. DADOS MÉDICOS</NewSection>
-      <div className="new-grid three"><NewField label="SEGURO SAÚDE" value={data.healthInsurance === "Sim" ? data.hospital : ""}/><NewField label="MÉDICO CREDENCIADO"/><NewField label="HOSPITAL CREDENCIADO" value={data.hospital === "Não Informado" ? "" : data.hospital}/></div>
+      <div className="new-grid three"><NewField label="SEGURO SAÚDE" value={data.healthInsurance}/><NewField label="MÉDICO CREDENCIADO"/><NewField label="HOSPITAL CREDENCIADO" value={data.hospital}/></div>
       <NewField label="HOSPITAL INDICADO PELA FAMÍLIA" value={data.familyHospital}/>
       <div className="new-question">Há alguma alergia medicamentosa?<div className="new-inline"><NewMark checked={data.allergy === "Sim"} label="Sim"/><NewMark checked={data.allergy === "Não"} label="Não"/><b>QUAL?</b><span>{fieldText(data.allergyDetails)}</span></div></div>
       <div className="new-question">Faz uso de alguma medicação controlada?<div className="new-inline"><NewMark checked={data.medication === "Sim"} label="Sim"/><NewMark checked={data.medication === "Não"} label="Não"/><b>QUAL?</b><span>{fieldText(data.medicationDetails)}</span><b>TIPO SANGUÍNEO</b><span>{fieldText(data.bloodType)} {fieldText(data.rhFactor)}</span></div></div>
