@@ -105,11 +105,13 @@ export function EnrollmentWizard({
       neighborhood: "",
       city: "Bezerros",
       uf: "PE",
+      residenceZone: undefined,
       cep: "",
       race: "Parda",
       isPcd: false,
       pcdType: "",
       usesSchoolTransport: false,
+      schoolTransportProvider: "Não",
       transportType: "Ônibus",
       previousSchool: "",
       previousClass: "",
@@ -173,6 +175,7 @@ export function EnrollmentWizard({
         hasOtherHealthCondition: false,
         otherHealthConditionDetails: "",
         bloodType: "Não informado",
+        finalObservation: "",
       },
       documents: standardDocumentList(),
       termsAccepted: false,
@@ -806,7 +809,9 @@ export function EnrollmentWizard({
                     <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
                       UF
                     </label>
-                    <input value="PE" readOnly className={`${inputClass} bg-slate-50 font-bold`} />
+                    <select value={student.uf || "PE"} onChange={(e) => setStudent((prev) => ({ ...prev, uf: e.target.value }))} className={inputClass}>
+                      {["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"].map((uf) => <option key={uf} value={uf}>{uf}</option>)}
+                    </select>
                   </div>
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
@@ -821,6 +826,13 @@ export function EnrollmentWizard({
                       className={inputClass}
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Zona de residência do estudante</label>
+                  <select value={student.residenceZone || ""} onChange={(e) => setStudent((prev) => ({ ...prev, residenceZone: (e.target.value || undefined) as StudentInfo["residenceZone"] }))} className={inputClass}>
+                    <option value="">Selecione</option><option value="Urbana">Zona Urbana</option><option value="Rural">Zona Rural</option>
+                  </select>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -904,41 +916,19 @@ export function EnrollmentWizard({
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
-                      Utiliza Transporte Escolar?
-                    </label>
-                    <select
-                      value={student.usesSchoolTransport ? "Sim" : "Não"}
-                      onChange={(e) =>
-                        setStudent((prev) => ({
-                          ...prev,
-                          usesSchoolTransport: e.target.value === "Sim",
-                        }))
-                      }
-                      className={inputClass}
-                    >
-                      <option value="Não">Não</option>
-                      <option value="Sim">Sim</option>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Utiliza transporte escolar público?</label>
+                    <select value={student.schoolTransportProvider || (student.usesSchoolTransport ? "Estado" : "Não")} onChange={(e) => {
+                      const provider = e.target.value as NonNullable<StudentInfo["schoolTransportProvider"]>;
+                      setStudent((prev) => ({ ...prev, schoolTransportProvider: provider, usesSchoolTransport: provider !== "Não" }));
+                    }} className={inputClass}>
+                      <option value="Não">Não</option><option value="Estado">Sim — do Estado</option><option value="Prefeitura">Sim — da Prefeitura</option>
                     </select>
                   </div>
                   {student.usesSchoolTransport && (
                     <div>
-                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
-                        Modalidade de Transporte
-                      </label>
-                      <select
-                        value={student.transportType || "Ônibus"}
-                        onChange={(e) =>
-                          setStudent((prev) => ({
-                            ...prev,
-                            transportType: e.target.value as "Ônibus" | "Van" | "Outro",
-                          }))
-                        }
-                        className={inputClass}
-                      >
-                        <option value="Ônibus">Ônibus Escolar</option>
-                        <option value="Van">Van Escolar</option>
-                        <option value="Outro">Outro Transporte</option>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Modalidade de Transporte</label>
+                      <select value={student.transportType || "Ônibus"} onChange={(e) => setStudent((prev) => ({ ...prev, transportType: e.target.value as "Ônibus" | "Van" | "Outro" }))} className={inputClass}>
+                        <option value="Ônibus">Ônibus Escolar</option><option value="Van">Van Escolar</option><option value="Outro">Outro Transporte</option>
                       </select>
                     </div>
                   )}
@@ -1708,6 +1698,10 @@ Série/Ano Anterior
                     </div>
                   </div>
                 )}
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">Observação final para a ficha de saúde (opcional)</label>
+                  <textarea value={student.health.finalObservation || ""} onChange={(e) => setStudent((prev) => ({ ...prev, health: { ...prev.health, finalObservation: e.target.value } }))} placeholder="Digite uma observação adicional que deverá aparecer na ficha de saúde." rows={3} className={inputClass} />
+                </div>
               </div>
             )}
 
