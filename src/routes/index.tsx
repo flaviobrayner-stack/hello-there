@@ -1513,7 +1513,7 @@ function Index() {
 
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                       <span className="text-[11px] text-slate-400 font-medium">
-                        Modelo 2027 · Folha {doc.id} de 3
+                        Modelo 2027 · Página {doc.id} de 2
                       </span>
                       <button
                         onClick={() => {
