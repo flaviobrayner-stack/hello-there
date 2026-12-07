@@ -15,7 +15,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 
 
 class EnrollmentPrintLayoutTest(unittest.TestCase):
-    def test_long_names_fit_two_consecutive_a4_faces_without_health_or_clipping(self):
+    def test_four_a4_pages_in_order_with_blank_verso_and_health_without_clipping(self):
         asyncio.run(self.check_print())
 
     async def check_print(self):
@@ -78,12 +78,12 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
                             await self.check_values_and_selections(page)
                             metrics = await page.locator(".doc2027-sheet").evaluate_all("""nodes => nodes.map(node => {
                                 const bounds = node.getBoundingClientRect();
-                                const bottom = Math.max(...Array.from(node.querySelectorAll('*'), child => child.getBoundingClientRect().bottom));
+                                const bottom = Math.max(bounds.top, ...Array.from(node.querySelectorAll('*'), child => child.getBoundingClientRect().bottom));
                                 return { height: node.clientHeight, contentHeight: node.scrollHeight,
                                     width: node.clientWidth, contentWidth: node.scrollWidth,
                                     bottom, limit: bounds.bottom - parseFloat(getComputedStyle(node).paddingBottom) };
                             })""")
-                            self.assertEqual(len(metrics), 2)
+                            self.assertEqual(len(metrics), 4)
                             for sheet in metrics:
                                 self.assertLessEqual(sheet["contentHeight"], sheet["height"])
                                 self.assertLessEqual(sheet["contentWidth"], sheet["width"])
@@ -91,23 +91,31 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
                             pdf = temporary / f"print-{width}.pdf"
                             await page.pdf(path=str(pdf), print_background=True, prefer_css_page_size=True)
                             pages = PdfReader(str(pdf)).pages
-                            self.assertEqual(len(pages), 2)
+                            self.assertEqual(len(pages), 4)
                             for sheet in pages:
                                 self.assertAlmostEqual(float(sheet.mediabox.width), 595.28, delta=1)
                                 self.assertAlmostEqual(float(sheet.mediabox.height), 841.89, delta=1)
                             first = pages[0].extract_text()
-                            second = pages[1].extract_text()
+                            blank = pages[1].extract_text()
+                            second = pages[2].extract_text()
+                            health = pages[3].extract_text()
+                            self.assertEqual(blank.strip(), "")
+                            self.assertIn("FICHA DE SAÚDE", health)
+                            self.assertIn("DIPIRONA", health)
+                            self.assertIn("Assinatura do(a) responsável", health)
                             self.assertIn("FICHA DE MATRÍCULA", first)
                             self.assertNotIn("QUESTIONÁRIO SOCIOECONÔMICO", first)
                             self.assertIn("QUESTIONÁRIO SOCIOECONÔMICO", second)
                             self.assertIn("15. Já repetiu algum ano?", second)
                             self.assertIn("PARA USO DA ESCOLA", second)
-                            for sheet in pages:
-                                self.assertNotIn("FICHA DE SAÚDE", sheet.extract_text())
-                            screenshots = Path("/tmp/browser/duplex-print")
+                            screenshots = Path("/tmp/browser/four-page-print")
                             screenshots.mkdir(parents=True, exist_ok=True)
                             for index, sheet in enumerate(await page.locator(".doc2027-sheet").all()):
-                                await sheet.screenshot(path=str(screenshots / f"face-{index + 1}-{width}.png"))
+                                image = await sheet.screenshot(path=str(screenshots / f"face-{index + 1}-{width}.png"))
+                                if index == 1:
+                                    from PIL import Image
+                                    from io import BytesIO
+                                    self.assertEqual(Image.open(BytesIO(image)).convert("RGB").getextrema(), ((255, 255), (255, 255), (255, 255)))
                             for label in ("Histórico escolar", "Assinatura do responsável/estudante maior", "Assinatura do(a) servidor(a) da escola"):
                                 self.assertIn(label, first)
                             await page.close()

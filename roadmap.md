@@ -23,3 +23,7 @@
 # Impressão frente e verso
 - [x] Imprimir apenas matrícula na página 1 e socioeconômico na página 2, sem face em branco ou saúde.
 - [x] Conferir PDF A4, quadrinhos e seleções, testes e build automático, sem publicar.
+
+# Correção para quatro páginas
+- [x] Restaurar saúde, inserir verso totalmente em branco e atualizar a sequência 1/2/3/4.
+- [x] Validar prévia, PDF real, testes e compilação automática, sem publicar.

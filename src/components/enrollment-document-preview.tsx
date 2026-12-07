@@ -83,6 +83,7 @@ export type EnrollmentDocumentData = {
   deliveredDocuments?: string[];
 };
 
+const HEALTH_OBSERVATION = "Medicamentos";
 const SCHOOL_NAME = "Escola Técnica Estadual Maria José Vasconcelos";
 
 const text = (value?: string) => value?.trim() || "";
@@ -114,6 +115,14 @@ const formatDate = (value?: string) => {
   const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return match ? `${match[3]}/${match[2]}/${match[1]}` : raw;
 };
+
+const currentDate = () =>
+  new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Recife",
+  }).format(new Date());
 
 function splitAddress(address?: string) {
   const raw = text(address);
@@ -319,6 +328,7 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
           : "";
   const transportChoice = data.transport === "Não" ? "Não" : "";
   const transportType = data.transportType === "Van" ? "Van/kombi" : text(data.transportType);
+  const blood = [text(data.bloodType), text(data.rhFactor)].filter(Boolean).join(" ");
   const quota = data.cotista === "Sim" ? text(data.quota) : data.cotista === "Não" ? "Não cotista" : "";
   const city = text(data.city);
 
@@ -327,7 +337,7 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
       <div className="doc2027-toolbar">
         <div>
           <strong>Prévia do novo modelo de matrícula 2027</strong>
-          <span>Duas páginas A4 — frente e verso. Campos sem informação cadastrada permanecem em branco.</span>
+          <span>Quatro páginas A4: matrícula, verso em branco, socioeconômico e saúde. Campos sem informação cadastrada permanecem em branco.</span>
         </div>
         <button type="button" className="doc2027-print" onClick={() => window.print()}>
           <Printer size={16} /> Imprimir / Salvar PDF
@@ -449,8 +459,10 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
         </div>
       </article>
 
-      <article className="doc2027-sheet doc2027-socioeconomic" aria-label="Página 2 — Questionário socioeconômico">
-        <Header title="Questionário socioeconômico" sheet="FOLHA 2 — VERSO" />
+      <article className="doc2027-sheet doc2027-blank" aria-label="Página 2 — Verso em branco" />
+
+      <article className="doc2027-sheet doc2027-socioeconomic" aria-label="Página 3 — Questionário socioeconômico">
+        <Header title="Questionário socioeconômico" sheet="FOLHA 3" />
         <div className="doc2027-student-strip">
           <Field label="Nome do estudante" cells={40}>{text(data.student)}</Field>
           <Field label="Nº de inscrição" cells={16}>{text(data.protocol)}</Field>
@@ -526,7 +538,53 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
         </section>
       </article>
 
+      <article className="doc2027-sheet doc2027-health" aria-label="Página 4 — Ficha de saúde do(a) estudante">
+        <Header title="Ficha de saúde do(a) estudante" sheet="FOLHA 4" />
+        <p className="doc2027-health-notice">Esta folha fica guardada na escola. Os dados de saúde não entram no sistema.</p>
 
+        <SectionTitle number="1">ESTUDANTE</SectionTitle>
+        <Field label="Escola">{SCHOOL_NAME}</Field>
+        <div className="doc2027-grid doc2027-cols-2">
+          <Field label="Nº de inscrição" cells={16}>{text(data.protocol)}</Field>
+          <Field label="Data de nascimento" cells={10}>{formatDate(data.birth)}</Field>
+        </div>
+        <Field label="Nome" cells={48}>{text(data.student)}</Field>
+        <div className="doc2027-grid doc2027-cols-2">
+          <div className="doc2027-health-sex"><strong>Sexo:</strong><Choice label="M" checked={sameChoice(data.sex, "Masculino")} /><Choice label="F" checked={sameChoice(data.sex, "Feminino")} /></div>
+          <Field label="Fone" cells={15}>{text(data.phone)}</Field>
+        </div>
+
+        <SectionTitle number="2">DADOS MÉDICOS</SectionTitle>
+        <ChoiceLine label="Seguro saúde:" options={["Sim", "Não"]} selected={text(data.healthInsurance)} />
+        <Field label="Médico credenciado" />
+        <Field label="Hospital credenciado">{text(data.hospital)}</Field>
+        <Field label="Hospital indicado pela família">{text(data.familyHospital)}</Field>
+        <ChoiceLine label="Alergia medicamentosa:" options={["Sim", "Não"]} selected={text(data.allergy)} />
+        <Field label="Qual">{text(data.allergyDetails)}</Field>
+        <ChoiceLine label="Medicação controlada:" options={["Sim", "Não"]} selected={text(data.medication)} />
+        <Field label="Qual">{text(data.medicationDetails)}</Field>
+        <Field label="Tipo sanguíneo" cells={10}>{blood}</Field>
+        <Field label="Contato de emergência (nome)" cells={40}>{text(data.emergencyName)}</Field>
+        <div className="doc2027-grid doc2027-cols-2">
+          <Field label="Parentesco" cells={20}>{text(data.emergencyRelation)}</Field>
+          <Field label="Fone" cells={15}>{text(data.emergencyContact)}</Field>
+        </div>
+        <ChoiceLine
+          label="Existe algum dado de saúde que deve ser informado à escola?"
+          options={["Sim", "Não"]}
+          selected={text(data.healthNotes)}
+        />
+        <Field label="Qual">{text(data.healthNotesDetails)}</Field>
+        <div className="doc2027-health-observation">
+          <strong>Observação:</strong>
+          <p>{HEALTH_OBSERVATION}</p>
+        </div>
+        <div className="doc2027-health-date">
+          <Field label="Cidade" cells={24}>{city}</Field>
+          <Field label="Data" cells={24}>{currentDate()}</Field>
+        </div>
+        <div className="doc2027-health-signature">Assinatura do(a) responsável</div>
+      </article>
     </div>
   );
 }

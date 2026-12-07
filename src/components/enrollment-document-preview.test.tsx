@@ -68,14 +68,17 @@ function field(container: HTMLElement, label: string) {
 }
 
 describe("EnrollmentDocumentPreview — modelo 2027", () => {
-  it("gera exatamente duas faces consecutivas, sem folha em branco ou ficha de saúde", () => {
+  it("gera exatamente quatro páginas na ordem matrícula, branco, socioeconômico e saúde", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
     const sheets = container.querySelectorAll(".doc2027-sheet");
 
-    expect(sheets).toHaveLength(2);
+    expect(sheets).toHaveLength(4);
     expect(sheets[0]).toHaveAttribute("aria-label", "Página 1 — Ficha de matrícula");
-    expect(sheets[1]).toHaveAttribute("aria-label", "Página 2 — Questionário socioeconômico");
-    expect(container.querySelector(".doc2027-health")).toBeNull();
+    expect(sheets[1]).toHaveAttribute("aria-label", "Página 2 — Verso em branco");
+    expect(sheets[1]?.textContent).toBe("");
+    expect(sheets[1]?.children).toHaveLength(0);
+    expect(sheets[2]).toHaveAttribute("aria-label", "Página 3 — Questionário socioeconômico");
+    expect(sheets[3]).toHaveAttribute("aria-label", "Página 4 — Ficha de saúde do(a) estudante");
   });
 
   it("preenche os dados cadastrados e separa rua, número e complemento", () => {
@@ -155,12 +158,14 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     expect(container.querySelector('[data-document="vacinacao"]')).toHaveAttribute("data-checked", "false");
   });
 
-  it("não inclui dados de saúde mesmo quando existem no objeto original", () => {
+  it("restaura os campos originais de saúde sem modificar o cadastro", () => {
     const original = structuredClone(completeData);
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
-    expect(container.querySelector(".doc2027-health")).toBeNull();
-    expect(field(container, "Hospital credenciado")).toBeUndefined();
-    expect(field(container, "Contato de emergência (nome)")).toBeUndefined();
+    expect(container.querySelector(".doc2027-health")).not.toBeNull();
+    expect(field(container, "Hospital credenciado")).toBe("HOSPITAL CREDENCIADO EXEMPLO");
+    expect(field(container, "Contato de emergência (nome)")).toBe("CONTATO EXEMPLO");
+    expect(field(container, "Tipo sanguíneo")).toBe("O POSITIVO");
+    expect(field(container, "Médico credenciado")).toBe(" ");
     expect(completeData).toEqual(original);
   });
 
@@ -198,9 +203,10 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     expect(field(container, "E-mail cadastrado")).toBe("ALUNA@EXAMPLE.COM");
   });
 
-  it("usa quadrinhos na identificação do verso e nas datas de assinatura", () => {
+  it("usa quadrinhos na identificação dos formulários e nas datas de assinatura", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
 
+    expect(container.querySelector('.doc2027-health [data-grid-label="Nome"]')?.textContent).toBe(completeData.student?.toLocaleUpperCase("pt-BR"));
     expect(container.querySelector('[data-grid-label="Nome do estudante"]')?.textContent).toBe(completeData.student?.toLocaleUpperCase("pt-BR"));
     expect(container.querySelector('[data-grid-label="Data da assinatura do responsável"]')?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
     expect(container.querySelector('[data-grid-label="Data da assinatura do servidor"]')?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
@@ -226,7 +232,7 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     expect(completeData).toEqual(original);
   });
 
-  it("usa a mesma prévia de duas páginas ao imprimir ou salvar em PDF", () => {
+  it("usa a mesma prévia de quatro páginas ao imprimir ou salvar em PDF", () => {
     const print = vi.fn();
     Object.defineProperty(window, "print", { configurable: true, value: print });
     const { container, getByRole } = render(<EnrollmentDocumentPreview data={completeData} />);
@@ -234,6 +240,6 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     fireEvent.click(getByRole("button", { name: "Imprimir / Salvar PDF" }));
 
     expect(print).toHaveBeenCalledOnce();
-    expect(container.querySelectorAll(".doc2027-sheet")).toHaveLength(2);
+    expect(container.querySelectorAll(".doc2027-sheet")).toHaveLength(4);
   });
 });
