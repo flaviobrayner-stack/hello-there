@@ -1,0 +1,91 @@
+"""Print regression: python3 src/test/print-layout.py (requires Playwright and pypdf)."""
+
+import asyncio
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+from playwright.async_api import async_playwright
+from pypdf import PdfReader
+
+PROJECT = Path(__file__).resolve().parents[2]
+
+
+class EnrollmentPrintLayoutTest(unittest.TestCase):
+    def test_long_names_fit_three_a4_pages_without_clipping(self):
+        asyncio.run(self.check_print())
+
+    async def check_print(self):
+        with tempfile.TemporaryDirectory(prefix="enrollment-print-") as directory:
+            temporary = Path(directory)
+            html = temporary / "preview.html"
+            renderer = temporary / "render.tsx"
+            data = {
+                "student": "Maria Antonieta de Albuquerque e Souza da Silva Santos",
+                "socialName": "Maria Antonieta de Albuquerque e Souza da Silva Santos",
+                "mother": "Maria Antonieta de Albuquerque e Souza da Silva Santos",
+                "father": "José Antônio de Albuquerque e Souza da Silva Santos",
+                "guardian": "Maria Antonieta de Albuquerque e Souza da Silva Santos",
+                "guardianRelation": "Avó",
+                "protocol": "MAT-2027-0148",
+                "cpf": "11122233344",
+                "birth": "2009-04-12",
+                "phone": "(81) 98765-4321",
+                "course": "Redes de Computadores",
+            }
+            renderer.write_text(
+                'import React from "react";\n'
+                'import { renderToStaticMarkup } from "react-dom/server";\n'
+                'import { readFileSync, writeFileSync } from "node:fs";\n'
+                f'import {{ EnrollmentDocumentPreview }} from {json.dumps(str(PROJECT / "src/components/enrollment-document-preview.tsx"))};\n'
+                f'const data = {json.dumps(data)};\n'
+                'const markup = renderToStaticMarkup(React.createElement(EnrollmentDocumentPreview, { data }));\n'
+                f'const css = readFileSync({json.dumps(str(PROJECT / "src/components/enrollment-document-preview.css"))}, "utf8");\n'
+                f'const logo = readFileSync({json.dumps(str(PROJECT / "public/secretaria-educacao.svg"))}).toString("base64");\n'
+                'const document = `<html><head><meta charset="utf-8"><style>${css}</style></head><body><div class="pdf-print-modal"><div><div></div>${markup}</div></div></body></html>`;\n'
+                f'writeFileSync({json.dumps(str(html))}, document.replaceAll(\'src="/secretaria-educacao.svg"\', `src="data:image/svg+xml;base64,${{logo}}"`));\n'
+            )
+            subprocess.run(
+                ["bun", str(renderer)], check=True, cwd=PROJECT,
+                env={**os.environ, "NODE_PATH": str(PROJECT / "node_modules")},
+            )
+            async with async_playwright() as playwright:
+                browser = await playwright.chromium.launch(headless=True)
+                try:
+                    for width in (1280, 390):
+                        with self.subTest(viewport_width=width):
+                            page = await browser.new_page(viewport={"width": width, "height": 1800})
+                            await page.goto(html.as_uri(), wait_until="load")
+                            await page.emulate_media(media="print")
+                            metrics = await page.locator(".doc2027-sheet").evaluate_all("""nodes => nodes.map(node => {
+                                const bounds = node.getBoundingClientRect();
+                                const bottom = Math.max(...Array.from(node.querySelectorAll('*'), child => child.getBoundingClientRect().bottom));
+                                return { height: node.clientHeight, contentHeight: node.scrollHeight,
+                                    width: node.clientWidth, contentWidth: node.scrollWidth,
+                                    bottom, limit: bounds.bottom - parseFloat(getComputedStyle(node).paddingBottom) };
+                            })""")
+                            self.assertEqual(len(metrics), 3)
+                            for sheet in metrics:
+                                self.assertLessEqual(sheet["contentHeight"], sheet["height"])
+                                self.assertLessEqual(sheet["contentWidth"], sheet["width"])
+                                self.assertLessEqual(sheet["bottom"], sheet["limit"] + 1)
+                            pdf = temporary / f"print-{width}.pdf"
+                            await page.pdf(path=str(pdf), print_background=True, prefer_css_page_size=True)
+                            pages = PdfReader(str(pdf)).pages
+                            self.assertEqual(len(pages), 3)
+                            for sheet in pages:
+                                self.assertAlmostEqual(float(sheet.mediabox.width), 595.28, delta=1)
+                                self.assertAlmostEqual(float(sheet.mediabox.height), 841.89, delta=1)
+                            first = pages[0].extract_text()
+                            for label in ("Histórico escolar", "Assinatura do responsável/estudante maior", "Assinatura do(a) servidor(a) da escola"):
+                                self.assertIn(label, first)
+                            await page.close()
+                finally:
+                    await browser.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

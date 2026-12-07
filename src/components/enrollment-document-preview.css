@@ -526,17 +526,30 @@
 
 .doc2027-enrollment .doc2027-field {
   margin-bottom: .5mm;
+  min-height: 6.2mm;
+}
+
+.doc2027-enrollment .doc2027-field-box {
+  padding: .5mm 1mm;
+}
+
+.doc2027-enrollment .doc2027-field-box .doc2027-field-value {
+  min-height: 2.8mm;
 }
 
 .doc2027-enrollment .doc2027-section {
-  margin: 1.4mm 0 .8mm;
+  margin: 1mm 0 .6mm;
+}
+
+.doc2027-enrollment .doc2027-choice-line {
+  margin: .4mm 0;
 }
 
 .doc2027-enrollment .doc2027-signatures {
   margin-top: 4mm;
 }
 
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   .doc2027-sheet {
     min-height: 0;
     padding: 18px;
@@ -562,7 +575,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media screen and (max-width: 640px) {
   .doc2027-toolbar {
     align-items: stretch;
     flex-direction: column;

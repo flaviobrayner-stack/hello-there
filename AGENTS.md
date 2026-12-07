@@ -12,3 +12,4 @@
 <!-- LOVABLE:END -->
 
 - Enrollment deletion uses the existing authenticated transactional RPC; update local enrollment, document history and audit state only after its explicit success response, to preserve atomic deletion and the current session.
+- Validate print geometry with `python3 src/test/print-layout.py`; real Chromium pagination and content bounds detect clipping that DOM-only tests cannot.
