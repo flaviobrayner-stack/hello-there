@@ -30,6 +30,10 @@ export const Route = createFileRoute("/visao-geral-matriculas")({
     meta: [
       { title: "Visão Geral das Matrículas — ETE Maria José Vasconcelos" },
       { name: "description", content: "Painel público de indicadores agregados de matrículas, cotas e pendências documentais." },
+      { property: "og:title", content: "Visão Geral das Matrículas — ETE Maria José Vasconcelos" },
+      { property: "og:description", content: "Indicadores agregados de matrículas, cotas e pendências documentais." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: VisaoGeralMatriculas,

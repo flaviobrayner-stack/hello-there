@@ -1,4 +1,6 @@
 import type { StudentInfo, UserProfile } from "./types";
+import { socioeconomicSchema, missingSocioeconomic } from "./socioeconomic";
+import { saveEnrollmentWithSocioeconomic } from "./socioeconomic.functions";
 
 const SUPABASE_URL = (import.meta.env['VITE_SUPABASE_URL'] as string | undefined) || "https://oreeyfyidnhpkwnxubpw.supabase.co";
 const SUPABASE_KEY = (import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] as string | undefined) || "sb_publishable_r9HALBJWZKnLe_vy060umg_B9s7JKwA";
@@ -53,7 +55,7 @@ function readJwtPayload(token: string): Record<string, unknown> | null {
  * expired access tokens itself. Otherwise every data request starts returning
  * HTTP 401 after the access token expires, while the UI still looks logged in.
  */
-async function getValidAccessToken(token: string): Promise<string> {
+export async function getValidAccessToken(token: string): Promise<string> {
   const stored = getStoredSession();
   if (!stored) return token;
 
@@ -227,8 +229,9 @@ const quotaToDb: Record<string, string> = {
   "Escola Pública": "escola_publica", Renda: "renda", Vulnerabilidade: "vulnerabilidade", PCD: "pcd",
 };
 
-export async function saveEnrollment(session: SupabaseSession, student: StudentInfo, isDraft = true) {
-  const { url, key } = config();
+export async function saveEnrollment(session: SupabaseSession, student: StudentInfo, isDraft = true, save: (options: Parameters<typeof saveEnrollmentWithSocioeconomic>[0]) => ReturnType<typeof saveEnrollmentWithSocioeconomic> = saveEnrollmentWithSocioeconomic) {
+  const answers = socioeconomicSchema.parse(student.socioeconomic ?? {});
+  if (!isDraft && missingSocioeconomic(answers).length) throw new Error("Preencha todas as 15 questões socioeconômicas antes de concluir.");
   const isExistingEnrollment = Boolean(student.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(student.id));
   const courses = await request<Array<{ id: string; name: string }>>(
     "/rest/v1/courses?select=id,name&active=eq.true&name=eq." + encodeURIComponent(student.course) + "&limit=1",
@@ -275,8 +278,10 @@ export async function saveEnrollment(session: SupabaseSession, student: StudentI
     father: normalizeParentCpf(student.father),
     guardian: normalizeParentCpf(student.guardian),
   };
+  const { health: _health, ...studentWithoutHealth } = normalizedStudent;
   const payload = normalizeDateValues({
-    ...normalizedStudent,
+    ...studentWithoutHealth,
+    socioeconomic: answers,
     documents: student.documents.map((doc) => ({
       ...doc,
       status: doc.status === "Entregue" || doc.status === "Conferido" ? "Entregue" : "Pendente",
@@ -284,50 +289,17 @@ export async function saveEnrollment(session: SupabaseSession, student: StudentI
       storagePath: doc.fileUrl || undefined,
     })),
   });
-  const rpc = isExistingEnrollment ? "update_enrollment_transaction" : "create_enrollment_transaction";
   const args = {
-    p_student: payload,
+    p_student: payload as Record<string, unknown>,
+    p_complete: !isDraft,
     p_course_id: courses[0].id,
     p_academic_year: student.academicYear,
     p_is_quota: student.isQuota,
-    p_quota_type: student.isQuota ? quotaToDb[student.quotaType] : null,
+    p_quota_type: student.isQuota ? quotaToDb[student.quotaType] ?? null : null,
     ...(isExistingEnrollment ? { p_enrollment_id: student.id } : {}),
   };
-  const accessToken = await getValidAccessToken(session.access_token);
-  const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/rpc/${rpc}`, {
-    method: "POST",
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(args),
-  });
-  const body = await response.text();
-  const data = body ? JSON.parse(body) : null;
-  if (!response.ok) {
-    const rawMessage = String(data?.message || data?.details || data?.hint || "");
-    const friendlyMessages: Record<string, string> = {
-      student_already_has_completed_enrollment:
-        "Este aluno já possui matrícula concluída para este ano letivo. Não é possível criar outro rascunho ou concluir uma segunda matrícula.",
-      student_has_another_draft_or_pending_enrollment:
-        "Este aluno possui outro rascunho ou matrícula em análise. Cancele ou resolva o registro anterior antes de concluir esta matrícula.",
-    };
-    throw new Error(friendlyMessages[rawMessage] || rawMessage || `Falha ao gravar matrícula (${response.status})`);
-  }
-  const result = data as { id: string; protocol: string; academic_year: number; status: string };
-  // Uma matrícula concluída pode ser editada sem voltar para rascunho.
-  // Só fazemos a transição quando a gravação ainda não concluiu o registro.
-  if (!isDraft && result.status !== "concluida") {
-    return await request<{ id: string; protocol: string; academic_year: number; status: string }>(
-      "/rest/v1/rpc/transition_enrollment_status",
-      {
-        method: "POST",
-        body: JSON.stringify({ p_enrollment_id: result.id, p_new_status: "concluida" }),
-      },
-      session.access_token,
-    );
-  }
+  await getValidAccessToken(session.access_token);
+  const result = await save({ data: args });
   return result;
 }
 
@@ -391,13 +363,15 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
   if (!enrollments.length) return [];
   const ids = enrollments.map((row) => row['id']).filter((id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id));
   const inFilter = "in.(" + ids.join(",") + ")";
-  const [parentRows, documentRows, healthRows] = await Promise.all([
+  const [parentRows, documentRows, healthRows, socioeconomicRows] = await Promise.all([
     request<Array<Record<string, any>>>("/rest/v1/parents_guardians?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
     request<Array<Record<string, any>>>("/rest/v1/documents?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
     profile.role === "admin"
       ? request<Array<Record<string, any>>>("/rest/v1/health_records?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token)
       : Promise.resolve([] as Array<Record<string, any>>),
+    request<Array<{ enrollment_id: string; answers: unknown }>>("/rest/v1/enrollment_socioeconomic?select=enrollment_id,answers&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
   ]);
+  const socioeconomicByEnrollment = new Map(socioeconomicRows.map(row => [row.enrollment_id, socioeconomicSchema.parse(row.answers)]));
   const parentsByEnrollment = new Map<string, Array<Record<string, any>>>();
   const documentsByEnrollment = new Map<string, Array<Record<string, any>>>();
   const healthByEnrollment = new Map<string, Record<string, any>>();
@@ -448,6 +422,7 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
     return {
       id: enrollment['id'],
       protocol: enrollment['protocol'],
+      socioeconomic: socioeconomicByEnrollment.get(enrollment['id']) ?? {},
       academicYear: enrollment['academic_year'],
       course: enrollment['courses']?.name || "Curso não informado",
       shift: enrollment['shift'] || "Integral",

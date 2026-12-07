@@ -5,6 +5,7 @@ import {
   Users,
   ShieldCheck,
   HeartPulse,
+  ChartNoAxesCombined,
   FileCheck2,
   CheckCircle2,
   ChevronLeft,
@@ -29,6 +30,9 @@ import {
 import { maskCpf, maskPhone, maskCep, calculateAge, validateCpf } from "../lib/mask";
 import { availableCourses, availableCities, standardDocumentList } from "../lib/mock-data";
 
+import { SocioeconomicForm } from "./socioeconomic-form";
+import { missingSocioeconomic } from "../lib/socioeconomic";
+
 interface EnrollmentWizardProps {
   currentUser: UserProfile;
   existingStudents: StudentInfo[];
@@ -45,6 +49,7 @@ const WIZARD_STEPS = [
   { label: "Responsável", hint: "Responsável legal indicado", icon: ShieldCheck },
   { label: "Saúde", hint: "Saúde e emergência", icon: HeartPulse },
   { label: "Documentos", hint: "Anexos e conferência", icon: FileCheck2 },
+  { label: "Socioeconômico", hint: "Renda, escolaridade e condições sociais", icon: ChartNoAxesCombined },
   { label: "Revisão", hint: "Conferir e finalizar", icon: CheckCircle2 },
 ];
 
@@ -291,6 +296,8 @@ export function EnrollmentWizard({
   if (!student.guardian.cpf) missingFields.push("CPF do Responsável Legal");
   if (!student.guardian.phone) missingFields.push("Telefone do Responsável Legal");
 
+  missingFields.push(...missingSocioeconomic(student.socioeconomic));
+
   const handleSave = async (asDraft: boolean) => {
     // Impede que cliques repetidos criem várias matrículas para o mesmo envio.
     if (savingRef.current) return;
@@ -322,6 +329,8 @@ export function EnrollmentWizard({
         updatedAt: new Date().toLocaleDateString("pt-BR"),
       };
       await onSave(finalStudent, asDraft);
+    } catch (error) {
+      setNotification(error instanceof Error ? error.message : "Não foi possível salvar a matrícula.");
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -435,7 +444,8 @@ export function EnrollmentWizard({
                 {step === 3 && <ShieldCheck size={20} />}
                 {step === 4 && <HeartPulse size={20} />}
                 {step === 5 && <FileCheck2 size={20} />}
-                {step === 6 && <CheckCircle2 size={20} />}
+                {step === 6 && <ChartNoAxesCombined size={20} />}
+                {step === 7 && <CheckCircle2 size={20} />}
               </span>
             </div>
           </div>
@@ -1797,7 +1807,9 @@ Série/Ano Anterior
             )}
 
             {/* ETAPA 7: REVISÃO */}
-            {step === 6 && (
+            {step === 6 && <SocioeconomicForm answers={student.socioeconomic ?? {}} disabled={saving} onChange={answers => setStudent(prev => ({ ...prev, socioeconomic: answers }))} />}
+
+            {step === 7 && (
               <div className="space-y-5">
                 <div className="rounded-xl border border-slate-200 p-5 bg-slate-50/50 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-200 pb-3">

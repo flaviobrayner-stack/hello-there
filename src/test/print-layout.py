@@ -24,6 +24,15 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
             html = temporary / "preview.html"
             renderer = temporary / "render.tsx"
             data = {
+                "socioeconomic": {
+                    "marital": 4, "individualIncome": 5, "familyIncome": 5, "working": 1,
+                    "courseWork": 2, "factorFriends": 2, "factorActivities": 2,
+                    "factorEmployment": 2, "factorAvailability": 2, "occupation": 7,
+                    "sector": 6, "position": 5, "friendsSeparate": 2,
+                    "professionalSatisfaction": 2, "financialSatisfaction": 2,
+                    "socialSatisfaction": 2, "motherEducation": 5, "fatherEducation": 5,
+                    "internet": 1, "computer": 2, "travelTime": 2, "repeatedYear": 2,
+                },
                 "student": "Maria Antonieta de Albuquerque e Souza da Silva Santos",
                 "socialName": "Maria Antonieta de Albuquerque e Souza da Silva Santos",
                 "mother": "Maria Antonieta de Albuquerque e Souza da Silva Santos",
@@ -94,6 +103,7 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
                     await browser.close()
 
     async def check_values_and_selections(self, page):
+        self.assertEqual(await page.locator('.doc2027-socioeconomic [data-checked="true"]').count(), 22)
         values = await page.locator(".doc2027-field-value").evaluate_all("""nodes => nodes.map(node => ({
             text: node.textContent, weight: getComputedStyle(node).fontWeight
         }))""")

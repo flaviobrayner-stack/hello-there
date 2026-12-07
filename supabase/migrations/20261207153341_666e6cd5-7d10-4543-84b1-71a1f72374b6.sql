@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.require_socioeconomic_on_completion() FROM authenticated; REVOKE ALL ON FUNCTION public.validate_socioeconomic_row() FROM authenticated;

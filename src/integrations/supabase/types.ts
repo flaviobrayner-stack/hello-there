@@ -239,6 +239,36 @@ export type Database = {
         }
         Relationships: []
       }
+      enrollment_socioeconomic: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          enrollment_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          enrollment_id: string
+          updated_at?: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          enrollment_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_socioeconomic_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: true
+            referencedRelation: "enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       enrollments: {
         Row: {
           academic_year: number
@@ -686,6 +716,18 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      save_enrollment_with_socioeconomic: {
+        Args: {
+          p_academic_year: number
+          p_complete: boolean
+          p_course_id: string
+          p_enrollment_id?: string
+          p_is_quota: boolean
+          p_quota_type: string
+          p_student: Json
+        }
+        Returns: Json
+      }
       transition_enrollment_status: {
         Args: { p_enrollment_id: string; p_new_status: string }
         Returns: Json
@@ -700,6 +742,10 @@ export type Database = {
           p_student: Json
         }
         Returns: Json
+      }
+      validate_socioeconomic_answers: {
+        Args: { p_answers: Json; p_complete?: boolean }
+        Returns: undefined
       }
     }
     Enums: {

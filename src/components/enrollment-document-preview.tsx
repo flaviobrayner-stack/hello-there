@@ -1,7 +1,9 @@
 import { Printer } from "lucide-react";
 import "./enrollment-document-preview.css";
+import { selectedSocioeconomic, type SocioeconomicAnswers, type SocioeconomicKey } from "../lib/socioeconomic";
 
 export type EnrollmentDocumentData = {
+  socioeconomic?: SocioeconomicAnswers;
   protocol?: string;
   responsibleStaff?: string;
   yearOfEntry?: string;
@@ -111,7 +113,7 @@ const formatCpf = (value?: string) => {
 const formatDate = (value?: string) => {
   const raw = text(value);
   const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return match ? `${match[3]!}/${match[2]!}/${match[1]!}` : raw;
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : raw;
 };
 const currentDate = () =>
   new Intl.DateTimeFormat("pt-BR", {
@@ -282,20 +284,21 @@ function Question({
   );
 }
 
-function ScaleRow({ label, first = "Muito" }: { label: string; first?: string }) {
+function ScaleRow({ label, first = "Muito", selected = "" }: { label: string; first?: string; selected?: string }) {
   return (
     <div className="doc2027-scale-row">
       <span>{label}</span>
       {[first, "Alguma", "Pouca"].map((option) => (
-        <Choice key={option} label={option} checked={false} />
+        <Choice key={option} label={option} checked={sameChoice(selected, option)} />
       ))}
     </div>
   );
 }
 
-function EducationChoices() {
+function EducationChoices({ selected = "" }: { selected?: string }) {
   return (
     <Choices
+      selected={selected}
       options={[
         "Não estudou ou não completou 5º ano",
         "Completou 5º, mas não 9º",
@@ -309,6 +312,7 @@ function EducationChoices() {
 }
 
 export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentData }) {
+  const selection = (key: SocioeconomicKey, options: readonly string[]) => selectedSocioeconomic(data.socioeconomic, key, options);
   const address = splitAddress(data.address);
   const delivered = (type: string) => Boolean(data.deliveredDocuments?.includes(type));
   const guardianRelation = normalized(data.guardianRelation);
@@ -462,61 +466,61 @@ export function EnrollmentDocumentPreview({ data }: { data: EnrollmentDocumentDa
         </div>
 
         <Question number={1} title="Estado civil">
-          <Choices options={["Solteiro", "Casado", "Desquitado", "Viúvo", "União Informal"]} selected={maritalChoice(data.maritalStatus)} />
+          <Choices options={["Solteiro", "Casado", "Desquitado", "Viúvo", "União Informal"]} selected={data.socioeconomic ? selection("marital", ["Solteiro", "Casado", "Desquitado", "Viúvo", "União Informal"]) : maritalChoice(data.maritalStatus)} />
         </Question>
         <Question number={2} title="Faixa de renda individual">
-          <Choices options={["Até R$500", "R$500,01–1.000", "R$1.000,01–3.000", "R$3.000,01–6.000", "R$6.000,01–9.000", "Acima de R$9.000"]} />
+          <Choices options={["Até R$500", "R$500,01–1.000", "R$1.000,01–3.000", "R$3.000,01–6.000", "R$6.000,01–9.000", "Acima de R$9.000"]} selected={selection("individualIncome", ["Até R$500", "R$500,01–1.000", "R$1.000,01–3.000", "R$3.000,01–6.000", "R$6.000,01–9.000", "Acima de R$9.000"])} />
         </Question>
         <Question number={3} title="Faixa de renda familiar">
-          <Choices options={["Até R$500", "R$500,01–1.000", "R$1.000,01–3.000", "R$3.000,01–6.000", "R$6.000,01–9.000", "Acima de R$9.000"]} />
+          <Choices options={["Até R$500", "R$500,01–1.000", "R$1.000,01–3.000", "R$3.000,01–6.000", "R$6.000,01–9.000", "Acima de R$9.000"]} selected={selection("familyIncome", ["Até R$500", "R$500,01–1.000", "R$1.000,01–3.000", "R$3.000,01–6.000", "R$6.000,01–9.000", "Acima de R$9.000"])} />
         </Question>
-        <Question number={4} title="Está trabalhando?"><Choices options={["Sim", "Não"]} /></Question>
+        <Question number={4} title="Está trabalhando?"><Choices options={["Sim", "Não"]} selected={selection("working", ["Sim", "Não"])} /></Question>
         <Question number={5} title="Se estiver trabalhando, está na área do curso?">
-          <Choices options={["Sim", "Não", "Não estou trabalhando"]} />
+          <Choices options={["Sim", "Não", "Não estou trabalhando"]} selected={selection("courseWork", ["Sim", "Não", "Não estou trabalhando"])} />
         </Question>
         <Question number={6} title="Que importância os fatores abaixo tiveram na escolha do curso?">
           <div className="doc2027-scale-table">
-            <ScaleRow label="Amigos/colegas já se matricularam nele" />
-            <ScaleRow label="Gosto das atividades relacionadas ao curso" first="Muita" />
-            <ScaleRow label="Pela oportunidade de emprego" />
-            <ScaleRow label="Foi o curso em que consegui me matricular" />
+            <ScaleRow label="Amigos/colegas já se matricularam nele" selected={selection("factorFriends", ["Muito", "Alguma", "Pouca"])} />
+            <ScaleRow label="Gosto das atividades relacionadas ao curso" first="Muita" selected={selection("factorActivities", ["Muita", "Alguma", "Pouca"])} />
+            <ScaleRow label="Pela oportunidade de emprego" selected={selection("factorEmployment", ["Muito", "Alguma", "Pouca"])} />
+            <ScaleRow label="Foi o curso em que consegui me matricular" selected={selection("factorAvailability", ["Muito", "Alguma", "Pouca"])} />
           </div>
         </Question>
         <Question number={7} title="Ocupação principal">
-          <Choices options={["Funcionário Público", "Empregado na iniciativa Privada", "Autônomo", "Produtor Rural", "Empresário", "Estudante", "Do Lar", "Aposentado"]} />
+          <Choices options={["Funcionário Público", "Empregado na iniciativa Privada", "Autônomo", "Produtor Rural", "Empresário", "Estudante", "Do Lar", "Aposentado"]} selected={selection("occupation", ["Funcionário Público", "Empregado na iniciativa Privada", "Autônomo", "Produtor Rural", "Empresário", "Estudante", "Do Lar", "Aposentado"])} />
         </Question>
         <Question number={8} title="Setor">
-          <Choices options={["Não trabalho atualmente", "Comércio", "Indústria", "Construção", "Agricultura", "Serviços", "Outros"]} />
+          <Choices options={["Não trabalho atualmente", "Comércio", "Indústria", "Construção", "Agricultura", "Serviços", "Outros"]} selected={selection("sector", ["Não trabalho atualmente", "Comércio", "Indústria", "Construção", "Agricultura", "Serviços", "Outros"])} />
         </Question>
         <Question number={9} title="Posição/cargo">
-          <Choices options={["Não trabalho atualmente", "Estagiário", "Administrativa", "Supervisão ou Gerência", "Diretoria (presidência/direção)", "Geral/Superintendente/Proprietário"]} />
+          <Choices options={["Não trabalho atualmente", "Estagiário", "Administrativa", "Supervisão ou Gerência", "Diretoria (presidência/direção)", "Geral/Superintendente/Proprietário"]} selected={selection("position", ["Não trabalho atualmente", "Estagiário", "Administrativa", "Supervisão ou Gerência", "Diretoria (presidência/direção)", "Geral/Superintendente/Proprietário"])} />
         </Question>
         <Question number={10} title="Amigos ou colegas já matriculares nele">
-          <Choices options={["Muita", "Alguma", "Pouca"]} />
+          <Choices options={["Muita", "Alguma", "Pouca"]} selected={selection("friendsSeparate", ["Muita", "Alguma", "Pouca"])} />
         </Question>
         <Question number={11} title="Quanto você está satisfeito com os aspectos abaixo?">
           <div className="doc2027-scale-table doc2027-satisfaction">
-            {["Sua vida profissional", "Sua situação financeira", "Sua vida social (amigos, família etc.)"].map((label) => (
+            {["Sua vida profissional", "Sua situação financeira", "Sua vida social (amigos, família etc.)"].map((label, index) => (
               <div className="doc2027-scale-row" key={label}>
                 <span>{label}</span>
-                {["Muito", "Parcialmente", "Pouco"].map((option) => <Choice key={option} label={option} checked={false} />)}
+                {["Muito", "Parcialmente", "Pouco"].map((option) => <Choice key={option} label={option} checked={sameChoice(selection((["professionalSatisfaction", "financialSatisfaction", "socialSatisfaction"] as const)[index] ?? "professionalSatisfaction", ["Muito", "Parcialmente", "Pouco"]), option)} />)}
               </div>
             ))}
           </div>
         </Question>
         <Question number={12} title="Escolaridade da mãe e do pai/responsáveis">
-          <div className="doc2027-education-row"><strong>Mãe/responsável:</strong><EducationChoices /></div>
-          <div className="doc2027-education-row"><strong>Pai/responsável:</strong><EducationChoices /></div>
+          <div className="doc2027-education-row"><strong>Mãe/responsável:</strong><EducationChoices selected={selection("motherEducation", ["Não estudou ou não completou 5º ano", "Completou 5º, mas não 9º", "Completou 9º, mas não ensino médio", "Completou ensino médio, mas não faculdade", "Completou faculdade", "Não sei"])} /></div>
+          <div className="doc2027-education-row"><strong>Pai/responsável:</strong><EducationChoices selected={selection("fatherEducation", ["Não estudou ou não completou 5º ano", "Completou 5º, mas não 9º", "Completou 9º, mas não ensino médio", "Completou ensino médio, mas não faculdade", "Completou faculdade", "Não sei"])} /></div>
         </Question>
         <Question number={13} title="Em casa">
-          <ChoiceLine label="Tem internet (wi-fi ou celular) que pode usar para estudar?" options={["Sim", "Não"]} />
-          <ChoiceLine label="Tem computador/notebook?" options={["Não tem", "Tem um", "Tem dois ou mais"]} />
+          <ChoiceLine label="Tem internet (wi-fi ou celular) que pode usar para estudar?" options={["Sim", "Não"]} selected={selection("internet", ["Sim", "Não"])} />
+          <ChoiceLine label="Tem computador/notebook?" options={["Não tem", "Tem um", "Tem dois ou mais"]} selected={selection("computer", ["Não tem", "Tem um", "Tem dois ou mais"])} />
         </Question>
         <Question number={14} title="Tempo de casa até a escola">
-          <Choices options={["Menos de 30 min", "De 30 min a 1 hora", "Mais de 1 hora"]} />
+          <Choices options={["Menos de 30 min", "De 30 min a 1 hora", "Mais de 1 hora"]} selected={selection("travelTime", ["Menos de 30 min", "De 30 min a 1 hora", "Mais de 1 hora"])} />
         </Question>
         <Question number={15} title="Já repetiu algum ano?">
-          <Choices options={["Não", "Sim, uma vez", "Sim, duas vezes ou mais"]} />
+          <Choices options={["Não", "Sim, uma vez", "Sim, duas vezes ou mais"]} selected={selection("repeatedYear", ["Não", "Sim, uma vez", "Sim, duas vezes ou mais"])} />
         </Question>
 
         <section className="doc2027-school-conference">

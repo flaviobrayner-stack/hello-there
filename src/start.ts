@@ -2,6 +2,15 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 
 import { renderErrorPage } from "./lib/error-page";
 
+// Keep the existing custom session as the sole authentication owner.
+const attachEnrollmentAuth = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  const { getStoredSession, getValidAccessToken } = await import("./lib/supabase");
+  const session = getStoredSession();
+  if (!session) return next();
+  const token = await getValidAccessToken(session.access_token);
+  return next({ headers: { Authorization: `Bearer ${token}` } });
+});
+
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
@@ -26,4 +35,5 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [errorMiddleware, csrfMiddleware],
+  functionMiddleware: [attachEnrollmentAuth],
 }));

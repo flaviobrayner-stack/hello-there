@@ -9,5 +9,13 @@
 - [x] Garantir quadrados de seleção pretos sólidos somente para respostas cadastradas.
 - [x] Testar grades, marcações, três páginas A4, tipos, build e impressão sem cortes.
 - [x] Corrigir e testar impressão com nomes longos, inclusive a partir de telas estreitas.
-- [ ] Renderizar dados automaticamente preenchidos em caixa alta e negrito, sem alterar cadastro.
-- [ ] Validar seleções sem X, três folhas A4 sem cortes, testes e build automático.
+- [x] Renderizar dados automaticamente preenchidos em caixa alta e negrito, sem alterar cadastro.
+- [x] Validar seleções sem X, três folhas A4 sem cortes, testes e build automático.
+
+# Cadastro socioeconômico
+- [x] Criar armazenamento privado compatível e validação na conclusão, sem modificar registros existentes.
+- [x] Adicionar aba com 15 questões e carregar/salvar respostas por matrícula.
+- [x] Integrar somente folha 2 à mesma fonte de respostas.
+- [x] Testar persistência e edição com serviços simulados, validação, políticas privadas e impressão; conferir build automático.
+- [ ] Confirmar salvar/reabrir/editar/recarregar em conta real — bloqueado: acesso automatizado indisponível no Supabase externo.
+- [x] Não publicar sem autorização.

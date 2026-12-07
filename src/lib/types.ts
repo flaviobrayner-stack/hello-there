@@ -1,3 +1,4 @@
+import type { SocioeconomicAnswers } from "./socioeconomic";
 export type UserRole = "admin" | "operador";
 
 export interface UserProfile {
@@ -148,6 +149,8 @@ export interface StudentInfo {
 
   // Saúde
   health: HealthInfo;
+
+  socioeconomic?: SocioeconomicAnswers;
 
   // Documentos
   documents: DocumentItem[];

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { saveEnrollmentWithSocioeconomic } from "../lib/socioeconomic.functions";
 import {
   Activity,
   ArrowDownToLine,
@@ -156,6 +158,7 @@ function toEnrollmentDocumentPreviewData(s: StudentInfo): EnrollmentDocumentData
     birthplaceUf: s.placeOfBirthUf,
     sex: s.gender,
     maritalStatus: s.maritalStatus,
+    socioeconomic: s.socioeconomic,
     phone: s.phone,
     email: s.email,
     address: s.address,
@@ -228,6 +231,7 @@ function toEnrollmentDocumentPreviewData(s: StudentInfo): EnrollmentDocumentData
 }
 
 function Index() {
+  const saveSocioeconomic = useServerFn(saveEnrollmentWithSocioeconomic);
   const [authSession, setAuthSession] = useState<SupabaseSession | null>(() => getStoredSession());
   const [authReady, setAuthReady] = useState(false);
   const [authEmail, setAuthEmail] = useState("");
@@ -429,7 +433,7 @@ function Index() {
     if (!authSession) { setNotice("Entre com uma conta autorizada para gravar no banco."); return; }
     try {
       setNotice(isDraft ? "Gravando rascunho no Supabase…" : "Salvando e concluindo matrícula no Supabase…");
-      const result = await saveEnrollment(authSession, savedStudent, isDraft);
+      const result = await saveEnrollment(authSession, savedStudent, isDraft, saveSocioeconomic);
       savedStudent = { ...savedStudent, id: result.id, protocol: result.protocol, status: result.status === "concluida" ? "Concluída" : "Rascunho" };
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Não foi possível gravar no Supabase.");

@@ -13,3 +13,6 @@
 
 - Enrollment deletion uses the existing authenticated transactional RPC; update local enrollment, document history and audit state only after its explicit success response, to preserve atomic deletion and the current session.
 - Validate print geometry with `python3 src/test/print-layout.py`; real Chromium pagination and content bounds detect clipping that DOM-only tests cannot.
+
+- Socioeconomic answers use stable zero-based option indices defined in one shared questionnaire; never reorder options, because stored answers and printed boxes depend on those indices.
+- Save enrollments and socioeconomic answers atomically through the authenticated server function and invoker RPC; preserve the custom session bearer middleware and never include health in this transaction.
