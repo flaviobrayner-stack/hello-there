@@ -468,70 +468,6 @@
   margin-right: 4mm;
 }
 
-.doc2027-health-notice {
-  border: 1px solid var(--doc2027-ink);
-  font-size: 9px;
-  font-weight: 700;
-  margin: 2mm 0;
-  padding: 2mm;
-  text-align: center;
-}
-
-.doc2027-health .doc2027-field {
-  min-height: 7mm;
-}
-
-.doc2027-health .doc2027-field-label,
-.doc2027-health .doc2027-choice-line {
-  font-size: 9px;
-}
-
-.doc2027-health .doc2027-field-value {
-  font-size: 10px;
-}
-
-.doc2027-health .doc2027-choice-line {
-  margin: 2mm 0;
-}
-
-.doc2027-health-sex {
-  align-items: center;
-  display: flex;
-  font-size: 9px;
-  gap: 4mm;
-  min-height: 7mm;
-}
-
-.doc2027-health-observation {
-  border: 1px solid var(--doc2027-ink);
-  font-size: 9px;
-  margin-top: 4mm;
-  min-height: 24mm;
-  padding: 2.5mm;
-}
-
-.doc2027-health-observation p {
-  line-height: 1.4;
-  margin: 2mm 0 0;
-}
-
-.doc2027-health-date {
-  display: grid;
-  gap: 5mm;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  margin: 12mm 0 10mm;
-}
-
-.doc2027-health-signature {
-  border-top: 1px solid var(--doc2027-ink);
-  font-size: 9px;
-  font-weight: 700;
-  margin: 0 auto;
-  padding-top: 2mm;
-  text-align: center;
-  width: 105mm;
-}
-
 .doc2027-enrollment .doc2027-field {
   margin-bottom: .5mm;
   min-height: 6.2mm;
@@ -695,7 +631,8 @@
   .doc2027-sheet {
     border: 0 !important;
     box-shadow: none !important;
-    break-after: page !important;
+    break-before: auto !important;
+    break-after: auto !important;
     break-inside: avoid !important;
     height: 297mm !important;
     margin: 0 !important;
@@ -703,13 +640,15 @@
     min-height: 297mm !important;
     overflow: hidden !important;
     padding: 7mm 8mm !important;
-    page-break-after: always !important;
+    page-break-before: auto !important;
+    page-break-after: auto !important;
     page-break-inside: avoid !important;
     width: 210mm !important;
   }
 
-  .doc2027-sheet:last-child {
-    break-after: auto !important;
-    page-break-after: auto !important;
+  /* Start only the next form on the next face; never force recto/verso blanks. */
+  .doc2027-sheet + .doc2027-sheet {
+    break-before: page !important;
+    page-break-before: always !important;
   }
 }

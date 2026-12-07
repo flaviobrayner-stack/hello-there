@@ -19,3 +19,7 @@
 - [x] Testar persistência e edição com serviços simulados, validação, políticas privadas e impressão; conferir build automático.
 - [ ] Confirmar salvar/reabrir/editar/recarregar em conta real — bloqueado: acesso automatizado indisponível no Supabase externo.
 - [x] Não publicar sem autorização.
+
+# Impressão frente e verso
+- [x] Imprimir apenas matrícula na página 1 e socioeconômico na página 2, sem face em branco ou saúde.
+- [x] Conferir PDF A4, quadrinhos e seleções, testes e build automático, sem publicar.

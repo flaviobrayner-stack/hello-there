@@ -16,3 +16,5 @@
 
 - Socioeconomic answers use stable zero-based option indices defined in one shared questionnaire; never reorder options, because stored answers and printed boxes depend on those indices.
 - Save enrollments and socioeconomic answers atomically through the authenticated server function and invoker RPC; preserve the custom session bearer middleware and never include health in this transaction.
+
+- Keep enrollment print output as consecutive A4 faces with a page break only between forms, never recto/verso-forcing breaks; this prevents blank faces during duplex printing.

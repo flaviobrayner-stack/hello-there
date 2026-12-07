@@ -15,7 +15,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 
 
 class EnrollmentPrintLayoutTest(unittest.TestCase):
-    def test_long_names_fit_three_a4_pages_without_clipping(self):
+    def test_long_names_fit_two_consecutive_a4_faces_without_health_or_clipping(self):
         asyncio.run(self.check_print())
 
     async def check_print(self):
@@ -83,7 +83,7 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
                                     width: node.clientWidth, contentWidth: node.scrollWidth,
                                     bottom, limit: bounds.bottom - parseFloat(getComputedStyle(node).paddingBottom) };
                             })""")
-                            self.assertEqual(len(metrics), 3)
+                            self.assertEqual(len(metrics), 2)
                             for sheet in metrics:
                                 self.assertLessEqual(sheet["contentHeight"], sheet["height"])
                                 self.assertLessEqual(sheet["contentWidth"], sheet["width"])
@@ -91,11 +91,23 @@ class EnrollmentPrintLayoutTest(unittest.TestCase):
                             pdf = temporary / f"print-{width}.pdf"
                             await page.pdf(path=str(pdf), print_background=True, prefer_css_page_size=True)
                             pages = PdfReader(str(pdf)).pages
-                            self.assertEqual(len(pages), 3)
+                            self.assertEqual(len(pages), 2)
                             for sheet in pages:
                                 self.assertAlmostEqual(float(sheet.mediabox.width), 595.28, delta=1)
                                 self.assertAlmostEqual(float(sheet.mediabox.height), 841.89, delta=1)
                             first = pages[0].extract_text()
+                            second = pages[1].extract_text()
+                            self.assertIn("FICHA DE MATRÍCULA", first)
+                            self.assertNotIn("QUESTIONÁRIO SOCIOECONÔMICO", first)
+                            self.assertIn("QUESTIONÁRIO SOCIOECONÔMICO", second)
+                            self.assertIn("15. Já repetiu algum ano?", second)
+                            self.assertIn("PARA USO DA ESCOLA", second)
+                            for sheet in pages:
+                                self.assertNotIn("FICHA DE SAÚDE", sheet.extract_text())
+                            screenshots = Path("/tmp/browser/duplex-print")
+                            screenshots.mkdir(parents=True, exist_ok=True)
+                            for index, sheet in enumerate(await page.locator(".doc2027-sheet").all()):
+                                await sheet.screenshot(path=str(screenshots / f"face-{index + 1}-{width}.png"))
                             for label in ("Histórico escolar", "Assinatura do responsável/estudante maior", "Assinatura do(a) servidor(a) da escola"):
                                 self.assertIn(label, first)
                             await page.close()

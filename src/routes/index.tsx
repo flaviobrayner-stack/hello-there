@@ -526,7 +526,7 @@ function Index() {
       enrollmentId: s.protocol,
       studentName: s.fullName,
       documentType: "Pacote Completo",
-      templateVersion: "Ficha de matrícula em branco 2027 — 3 folhas",
+      templateVersion: "Ficha de matrícula 2027 — 2 páginas, frente e verso",
       googleDocUrl: `https://docs.google.com/document/d/mock-${s.protocol}/edit`,
       pdfUrl: `https://drive.google.com/file/d/mock-${s.protocol}.pdf/view`,
       generatedAt:
@@ -1478,13 +1478,13 @@ function Index() {
                     Central de Documentação Oficial — Matrícula 2027
                   </h2>
                   <p className="mt-1 text-xs text-slate-500 leading-relaxed max-w-3xl">
-                    O novo modelo reúne a ficha de matrícula, o questionário socioeconômico e a ficha
-                    de saúde em três folhas A4. A prévia usa somente os dados já cadastrados.
+                    O modelo reúne a ficha de matrícula na frente e o questionário socioeconômico no verso,
+                    em duas páginas A4. A prévia usa somente os dados já cadastrados.
                   </p>
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2">
                 {[
                   {
                     id: "1",
@@ -1495,11 +1495,6 @@ function Index() {
                     id: "2",
                     title: "Questionário Socioeconômico",
                     desc: "Quinze questões com opções em branco quando não houver resposta cadastrada.",
-                  },
-                  {
-                    id: "3",
-                    title: "Ficha de Saúde do(a) Estudante",
-                    desc: "Dados médicos já cadastrados, contato de emergência e assinatura do responsável.",
                   },
                 ].map((doc) => (
                   <div
@@ -1557,7 +1552,7 @@ function Index() {
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
                   Cada registro identifica a versão do modelo utilizada. Novos documentos usam o modelo
-                  2027 de três folhas; o histórico anterior é preservado.
+                  2027 de duas páginas, frente e verso; o histórico anterior é preservado.
                 </p>
               </div>
 
@@ -1800,7 +1795,7 @@ function Index() {
               <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">Documentos da matrícula — Modelo 2027</h2>
-                  <p className="text-xs text-slate-500">Prévia das três folhas para conferência e impressão; revise antes de assinar ou utilizar oficialmente.</p>
+                  <p className="text-xs text-slate-500">Prévia da frente e do verso para conferência e impressão; revise antes de assinar ou utilizar oficialmente.</p>
                 </div>
                 <button type="button" onClick={() => setPdfDialogOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Fechar</button>
               </div>

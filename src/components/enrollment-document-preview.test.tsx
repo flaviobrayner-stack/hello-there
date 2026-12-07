@@ -68,14 +68,14 @@ function field(container: HTMLElement, label: string) {
 }
 
 describe("EnrollmentDocumentPreview — modelo 2027", () => {
-  it("gera exatamente três folhas, sem folhas em branco do modelo antigo", () => {
+  it("gera exatamente duas faces consecutivas, sem folha em branco ou ficha de saúde", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
     const sheets = container.querySelectorAll(".doc2027-sheet");
 
-    expect(sheets).toHaveLength(3);
+    expect(sheets).toHaveLength(2);
     expect(sheets[0]).toHaveAttribute("aria-label", "Página 1 — Ficha de matrícula");
     expect(sheets[1]).toHaveAttribute("aria-label", "Página 2 — Questionário socioeconômico");
-    expect(sheets[2]).toHaveAttribute("aria-label", "Página 3 — Ficha de saúde do(a) estudante");
+    expect(container.querySelector(".doc2027-health")).toBeNull();
   });
 
   it("preenche os dados cadastrados e separa rua, número e complemento", () => {
@@ -129,7 +129,7 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
       expect(container.querySelector(`[data-question="${question}"]`)).not.toBeNull();
     }
     expect(field(container, "Nome social")).toBe("");
-    expect(field(container, "Médico credenciado")).toBe(" ");
+
     const emptyCheckboxes = Array.from(container.querySelectorAll(".doc2027-checkbox"));
     expect(emptyCheckboxes.length).toBeGreaterThan(0);
     expect(emptyCheckboxes.every((checkbox) => checkbox.textContent === "")).toBe(true);
@@ -155,13 +155,13 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     expect(container.querySelector('[data-document="vacinacao"]')).toHaveAttribute("data-checked", "false");
   });
 
-  it("usa os dados de saúde existentes e mantém o médico credenciado em branco", () => {
+  it("não inclui dados de saúde mesmo quando existem no objeto original", () => {
+    const original = structuredClone(completeData);
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
-
-    expect(field(container, "Hospital credenciado")).toBe("HOSPITAL CREDENCIADO EXEMPLO");
-    expect(field(container, "Hospital indicado pela família")).toBe("HOSPITAL DA FAMÍLIA EXEMPLO");
-    expect(field(container, "Médico credenciado")).toBe(" ");
-    expect(field(container, "Tipo sanguíneo")).toBe("O POSITIVO");
+    expect(container.querySelector(".doc2027-health")).toBeNull();
+    expect(field(container, "Hospital credenciado")).toBeUndefined();
+    expect(field(container, "Contato de emergência (nome)")).toBeUndefined();
+    expect(completeData).toEqual(original);
   });
 
   it("mantém um caractere por quadrinho, com espaços vazios diferenciados", () => {
@@ -196,15 +196,12 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     expect(container.querySelector(".doc2027-field-box .doc2027-field-value")).not.toBeNull();
     expect(container.querySelectorAll(".doc2027-field:not(.doc2027-field-box):not(.doc2027-field-cells)")).toHaveLength(0);
     expect(field(container, "E-mail cadastrado")).toBe("ALUNA@EXAMPLE.COM");
-    expect(field(container, "Hospital credenciado")).toBe("HOSPITAL CREDENCIADO EXEMPLO");
   });
 
-  it("usa quadrinhos nas identificações das folhas 2 e 3 e nas datas de assinatura", () => {
+  it("usa quadrinhos na identificação do verso e nas datas de assinatura", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
 
     expect(container.querySelector('[data-grid-label="Nome do estudante"]')?.textContent).toBe(completeData.student?.toLocaleUpperCase("pt-BR"));
-    expect(container.querySelector('.doc2027-health [data-grid-label="Nome"]')?.textContent).toBe(completeData.student?.toLocaleUpperCase("pt-BR"));
-    expect(container.querySelector('.doc2027-health [data-grid-label="Data de nascimento"]')?.textContent).toBe("20/05/2010");
     expect(container.querySelector('[data-grid-label="Data da assinatura do responsável"]')?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
     expect(container.querySelector('[data-grid-label="Data da assinatura do servidor"]')?.querySelectorAll(".doc2027-char-cell")).toHaveLength(10);
   });
@@ -226,12 +223,10 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     const { container } = render(<EnrollmentDocumentPreview data={completeData} />);
     expect(field(container, "Curso")).toBe("ADMINISTRAÇÃO");
     expect(field(container, "E-mail cadastrado")).toBe("ALUNA@EXAMPLE.COM");
-    expect(field(container, "Contato de emergência (nome)")).toBe("CONTATO EXEMPLO");
-    expect(field(container, "Qual")).toBe("DIPIRONA");
     expect(completeData).toEqual(original);
   });
 
-  it("usa a mesma prévia de três folhas ao imprimir ou salvar em PDF", () => {
+  it("usa a mesma prévia de duas páginas ao imprimir ou salvar em PDF", () => {
     const print = vi.fn();
     Object.defineProperty(window, "print", { configurable: true, value: print });
     const { container, getByRole } = render(<EnrollmentDocumentPreview data={completeData} />);
@@ -239,6 +234,6 @@ describe("EnrollmentDocumentPreview — modelo 2027", () => {
     fireEvent.click(getByRole("button", { name: "Imprimir / Salvar PDF" }));
 
     expect(print).toHaveBeenCalledOnce();
-    expect(container.querySelectorAll(".doc2027-sheet")).toHaveLength(3);
+    expect(container.querySelectorAll(".doc2027-sheet")).toHaveLength(2);
   });
 });
