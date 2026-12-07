@@ -93,6 +93,7 @@ export interface HealthInfo {
   hasOtherHealthCondition: boolean;
   otherHealthConditionDetails?: string;
   bloodType: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-" | "Não informado";
+  finalObservation?: string;
 }
 
 export interface StudentInfo {
@@ -132,7 +133,9 @@ export interface StudentInfo {
   isPcd: boolean;
   pcdType?: string;
   usesSchoolTransport: boolean;
+  schoolTransportProvider?: "Não" | "Estado" | "Prefeitura";
   transportType?: "Ônibus" | "Van" | "Outro";
+  residenceZone?: "Urbana" | "Rural";
   previousSchool: string;
   previousClass?: string;
   yearOfEntry?: string;
