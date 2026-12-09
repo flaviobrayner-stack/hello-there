@@ -88,14 +88,42 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  doc.setTitle('Ficha de matrícula ESTADO');doc.setSubject('Ficha oficial, questionário socioeconômico e ficha de saúde');
  return doc.save();
 }
-/** Opens the generated native PDF in the current tab, avoiding popup blockers.
- * The ETEMJV HTML print flow remains completely separate and unchanged. */
+/** Opens the generated ESTADO PDF in an invisible same-tab iframe and
+ * invokes the browser print dialog. The ETEMJV HTML print flow is untouched. */
 export async function openStatePdf(student:StudentInfo) {
  const bytes=await generateStatePdf(student);
  const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));
- // Navigate the same tab to the native PDF viewer. The browser's PDF toolbar
- // provides the print command without creating a popup or a second window.
- window.location.assign(url);
- // Keep the object URL alive while the browser PDF viewer is using it.
- window.setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
+ const frame=document.createElement('iframe');
+ frame.title='Impressão da ficha ESTADO';
+ frame.setAttribute('aria-hidden','true');
+ frame.style.position='fixed';
+ frame.style.right='0';
+ frame.style.bottom='0';
+ frame.style.width='1px';
+ frame.style.height='1px';
+ frame.style.border='0';
+ frame.style.opacity='0';
+ frame.src=url;
+ let cleaned=false;
+ const cleanup=()=>{
+  if(cleaned)return;
+  cleaned=true;
+  frame.remove();
+  URL.revokeObjectURL(url);
+ };
+ frame.onload=()=>{
+  window.setTimeout(()=>{
+   try {
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+   } catch(error) {
+    cleanup();
+    throw error;
+   }
+  },700);
+ };
+ window.addEventListener('afterprint',cleanup,{once:true});
+ document.body.appendChild(frame);
+ // Avoid leaking the temporary PDF if the browser closes the print flow.
+ window.setTimeout(cleanup,10*60*1000);
 }
