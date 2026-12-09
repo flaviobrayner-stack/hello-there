@@ -88,10 +88,16 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  doc.setTitle('Ficha de matrícula ESTADO');doc.setSubject('Ficha oficial, questionário socioeconômico e ficha de saúde');
  return doc.save();
 }
-/** Opens the generated native PDF, never printing the ETEMJV DOM or changing its CSS. */
+/** Opens the generated native PDF in its own tab and sends it to the browser print screen.
+ * The ETEMJV HTML print flow is kept completely separate and unchanged. */
 export async function openStatePdf(student:StudentInfo) {
  const tab=window.open('about:blank','_blank');
- if(!tab)throw new Error('Permita abrir uma nova aba para visualizar e imprimir o PDF ESTADO.');
- try {const bytes=await generateStatePdf(student);const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));tab.location.replace(url);window.setTimeout(()=>URL.revokeObjectURL(url),300000);}
- catch(error){tab.close();throw error;}
+ if(!tab)throw new Error('Permita abrir uma nova aba para imprimir a ficha ESTADO.');
+ try {
+  const bytes=await generateStatePdf(student);
+  const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));
+  tab.onload=()=>{tab.focus();tab.print();};
+  tab.location.replace(url);
+  window.setTimeout(()=>URL.revokeObjectURL(url),300000);
+ } catch(error) {tab.close();throw error;}
 }
