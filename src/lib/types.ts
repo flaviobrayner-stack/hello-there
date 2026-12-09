@@ -127,6 +127,9 @@ export interface StudentInfo {
   phone: string;
   email: string;
   address: string;
+  residenceNumber?: string;
+  nationality?: "Brasileira" | "Estrangeira";
+  country?: string;
   neighborhood: string;
   city: string;
   uf: string;
