@@ -1,3 +1,4 @@
+import { validateSocioeconomic, type SocioeconomicAnswers } from "./socioeconomic";
 import type { StudentInfo, UserProfile } from "./types";
 
 const SUPABASE_URL = (import.meta.env['VITE_SUPABASE_URL'] as string | undefined) || "https://oreeyfyidnhpkwnxubpw.supabase.co";
@@ -228,6 +229,7 @@ const quotaToDb: Record<string, string> = {
 };
 
 export async function saveEnrollment(session: SupabaseSession, student: StudentInfo, isDraft = true) {
+  const socioeconomic = validateSocioeconomic(student.socioeconomic, !isDraft);
   const { url, key } = config();
   const isExistingEnrollment = Boolean(student.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(student.id));
   const courses = await request<Array<{ id: string; name: string }>>(
@@ -277,6 +279,7 @@ export async function saveEnrollment(session: SupabaseSession, student: StudentI
   };
   const payload = normalizeDateValues({
     ...normalizedStudent,
+    socioeconomic,
     documents: student.documents.map((doc) => ({
       ...doc,
       status: doc.status === "Entregue" || doc.status === "Conferido" ? "Entregue" : "Pendente",
@@ -284,14 +287,15 @@ export async function saveEnrollment(session: SupabaseSession, student: StudentI
       storagePath: doc.fileUrl || undefined,
     })),
   });
-  const rpc = isExistingEnrollment ? "update_enrollment_transaction" : "create_enrollment_transaction";
+  const rpc = "save_enrollment_with_socioeconomic";
   const args = {
     p_student: payload,
     p_course_id: courses[0].id,
     p_academic_year: student.academicYear,
     p_is_quota: student.isQuota,
     p_quota_type: student.isQuota ? quotaToDb[student.quotaType] : null,
-    ...(isExistingEnrollment ? { p_enrollment_id: student.id } : {}),
+    p_complete: !isDraft,
+    p_enrollment_id: isExistingEnrollment ? student.id : null,
   };
   const accessToken = await getValidAccessToken(session.access_token);
   const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/rpc/${rpc}`, {
@@ -391,13 +395,15 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
   if (!enrollments.length) return [];
   const ids = enrollments.map((row) => row['id']).filter((id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id));
   const inFilter = "in.(" + ids.join(",") + ")";
-  const [parentRows, documentRows, healthRows] = await Promise.all([
+  const [parentRows, documentRows, healthRows, socioeconomicRows] = await Promise.all([
     request<Array<Record<string, any>>>("/rest/v1/parents_guardians?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
     request<Array<Record<string, any>>>("/rest/v1/documents?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
     profile.role === "admin"
       ? request<Array<Record<string, any>>>("/rest/v1/health_records?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token)
       : Promise.resolve([] as Array<Record<string, any>>),
+    request<Array<{enrollment_id: string; answers: SocioeconomicAnswers}>>("/rest/v1/enrollment_socioeconomic?select=enrollment_id,answers&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
   ]);
+  const socioeconomicByEnrollment = new Map(socioeconomicRows.map(row => [row.enrollment_id, validateSocioeconomic(row.answers)]));
   const parentsByEnrollment = new Map<string, Array<Record<string, any>>>();
   const documentsByEnrollment = new Map<string, Array<Record<string, any>>>();
   const healthByEnrollment = new Map<string, Record<string, any>>();
@@ -447,6 +453,7 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
       : "Não informado";
     return {
       id: enrollment['id'],
+      socioeconomic: socioeconomicByEnrollment.get(enrollment['id']) ?? {},
       protocol: enrollment['protocol'],
       academicYear: enrollment['academic_year'],
       course: enrollment['courses']?.name || "Curso não informado",

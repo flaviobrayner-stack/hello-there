@@ -1,3 +1,4 @@
+import type { SocioeconomicAnswers } from "./socioeconomic";
 export type UserRole = "admin" | "operador";
 
 export interface UserProfile {
@@ -54,7 +55,7 @@ export interface ParentInfo {
   cpf: string;
   rg: string;
   rgIssuer: string;
-  maritalStatus: string;
+  maritalStatus?: string | undefined;
   phone: string;
   address: string;
   email: string;
@@ -97,6 +98,7 @@ export interface HealthInfo {
 }
 
 export interface StudentInfo {
+  socioeconomic?: SocioeconomicAnswers;
   id: string;
   protocol: string; // Ex: MAT-2026-0148
   academicYear: 2026;
@@ -135,7 +137,7 @@ export interface StudentInfo {
   usesSchoolTransport: boolean;
   schoolTransportProvider?: "Não" | "Estado" | "Prefeitura";
   transportType?: "Ônibus" | "Van" | "Outro";
-  residenceZone?: "Urbana" | "Rural";
+  residenceZone?: "Urbana" | "Rural" | undefined;
   previousSchool: string;
   previousClass?: string;
   yearOfEntry?: string;

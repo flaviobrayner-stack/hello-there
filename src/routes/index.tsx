@@ -57,6 +57,7 @@ import {
 import { maskCpfPrivate } from "../lib/mask";
 import { getProfile, getStoredSession, signIn, signOut, saveEnrollment, deleteEnrollment, listEnrollments, createStaffUser, listStaffUsers, manageStaffUser, sendPasswordRecovery, consumeAuthRedirect, updatePassword, type SupabaseSession } from "../lib/supabase";
 import { DashboardCharts } from "../components/dashboard-charts";
+import { openStatePdf } from "../lib/state-pdf";
 import { EnrollmentWizard } from "../components/enrollment-wizard";
 import { AdminUsersDialog } from "../components/admin-users-dialog";
 import { AuditLogsModal } from "../components/audit-logs-modal";
@@ -233,6 +234,7 @@ function toEnrollmentDocumentPreviewData(s: StudentInfo): EnrollmentDocumentData
 }
 
 function Index() {
+  const [statePdfStudent, setStatePdfStudent] = useState<StudentInfo | null>(null);
   const [authSession, setAuthSession] = useState<SupabaseSession | null>(() => getStoredSession());
   const [authReady, setAuthReady] = useState(false);
   const [authEmail, setAuthEmail] = useState("");
@@ -518,6 +520,7 @@ function Index() {
 
   // Open PDF for a student
   const handleOpenPdfForStudent = (s: StudentInfo) => {
+    setStatePdfStudent(s);
     setSelectedPdfEnrollment(studentToEnrollmentData(s));
     setPdfDialogOpen(true);
 
@@ -1836,7 +1839,7 @@ function Index() {
                 </div>
                 <button type="button" onClick={() => setPdfDialogOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Fechar</button>
               </div>
-              <EnrollmentDocumentPreview data={toEnrollmentDocumentPreviewData(selectedStudent)} />
+              <EnrollmentDocumentPreview data={toEnrollmentDocumentPreviewData(selectedStudent)} onStatePrint={() => { void openStatePdf(statePdfStudent ?? selectedStudent).catch(error => { const message = error instanceof Error ? error.message : "Não foi possível gerar o PDF ESTADO."; setNotice(message); window.alert(message); }); }} />
             </div>
           </div>
         );

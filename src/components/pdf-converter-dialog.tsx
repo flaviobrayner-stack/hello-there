@@ -145,7 +145,7 @@ Endereço: ${enrollment.address || "Rua Principal, 123, Centro"} - ${enrollment.
           }
         `}</style>
 
-        {/* Header Actions (do not print) */
+        {/* Header Actions (do not print) */}
         <div className="no-print flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white shadow-md shadow-blue-700/20">
