@@ -689,6 +689,20 @@ export function EnrollmentWizard({
                       className={inputClass}
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                      UF de Nascimento
+                    </label>
+                    <input
+                      value={student.placeOfBirthUf || ""}
+                      onChange={(e) =>
+                        setStudent((prev) => ({ ...prev, placeOfBirthUf: e.target.value.toUpperCase().slice(0, 2) }))
+                      }
+                      placeholder="PE"
+                      maxLength={2}
+                      className={inputClass}
+                    />
+                  </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
