@@ -130,6 +130,7 @@ export interface StudentInfo {
   residenceNumber?: string;
   nationality?: "Brasileira" | "Estrangeira";
   country?: string;
+  schoolingElsewhere?: "Não" | "Em hospital" | "Em domicílio";
   neighborhood: string;
   city: string;
   uf: string;
