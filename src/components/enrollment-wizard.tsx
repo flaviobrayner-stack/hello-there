@@ -107,6 +107,9 @@ export function EnrollmentWizard({
       phone: "",
       email: "",
       address: "",
+      residenceNumber: "",
+      nationality: "Brasileira",
+      country: "Brasil",
       neighborhood: "",
       city: "Bezerros",
       uf: "PE",
@@ -768,16 +771,61 @@ export function EnrollmentWizard({
                   </div>
                 </div>
 
+                {/* Nacionalidade */}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                      Nacionalidade
+                    </label>
+                    <select
+                      value={student.nationality || "Brasileira"}
+                      onChange={(e) => setStudent((prev) => ({
+                        ...prev,
+                        nationality: e.target.value as StudentInfo["nationality"],
+                        country: e.target.value === "Brasileira" ? "Brasil" : "",
+                      }))}
+                      className={inputClass}
+                    >
+                      <option value="Brasileira">Brasileira</option>
+                      <option value="Estrangeira">Estrangeira</option>
+                    </select>
+                  </div>
+                  {student.nationality === "Estrangeira" && (
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                        País
+                      </label>
+                      <input
+                        value={student.country || ""}
+                        onChange={(e) => setStudent((prev) => ({ ...prev, country: e.target.value }))}
+                        placeholder="Informe o país de origem"
+                        className={inputClass}
+                      />
+                    </div>
+                  )}
+                </div>
+
                 {/* Endereço */}
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="sm:col-span-2">
+                  <div>
                     <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
-                      Endereço (Rua, Número, Complemento) *
+                      Endereço (Rua / Logradouro e complemento) *
                     </label>
                     <input
                       value={student.address}
                       onChange={(e) => setStudent((prev) => ({ ...prev, address: e.target.value }))}
-                      placeholder="Ex: Rua Cel. Bezerra, 120, Apto 101"
+                      placeholder="Ex: Rua Cel. Bezerra, Apto 101"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                      Número da residência
+                    </label>
+                    <input
+                      value={student.residenceNumber || ""}
+                      onChange={(e) => setStudent((prev) => ({ ...prev, residenceNumber: e.target.value }))}
+                      placeholder="Ex: 120 ou S/N"
                       className={inputClass}
                     />
                   </div>
