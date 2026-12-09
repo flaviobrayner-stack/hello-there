@@ -74,10 +74,12 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  g(student.mother.occupation,[347.5],0,295);g(student.father.occupation,[347.5],295);
  g(student.placeOfBirth,[389],0,515);g(student.placeOfBirthUf,[389],515);
  const address=student.address.match(/^(.+?),\s*(\d+[^,]*|s\/?n)\s*(?:,\s*(.*))?$/i);
- g(student.cep.replace(/\D/g,''),[502],0,160);g(address?.[2],[502],160,270);g(address?.[3],[502],270);
+ g(student.cep.replace(/\D/g,''),[502],0,160);g(student.residenceNumber || address?.[2],[502],160,270);g(address?.[3],[502],270);
  g(address?.[1]??student.address,[528.5]);g(student.neighborhood,[555],0,375);g(student.phone.replace(/\D/g,''),[555],375);
  g(student.city,[581.5],0,375);g(student.uf,[581.5],375,425);
  const choose=(labels:readonly string[],v:string|undefined,top:number,min=0,max=600)=>{if(!v)return;const index=labels.findIndex(l=>normalize(l)===normalize(v));if(index>=0)mark(front,boxes(0,top,min,max)[index]);};
+ choose(['Brasileira','Estrangeira'],student.nationality || 'Brasileira',365.5);
+ if(student.nationality === 'Estrangeira') field(front,student.country,255,365.5,559.28,376);
  choose(['Masculino','Feminino'],student.gender,237,0,180);choose(['Branca','Preta','Parda','Amarela','Indígena','Não declarada'],student.race==='Não declarada'?undefined:student.race,237,180);
  if(typeof student.isPcd==='boolean')choose(['Não','Sim'],student.isPcd?'Sim':'Não',407);
  const disability=['Cegueira','Baixa visão','Surdez','Deficiência auditiva','Surdocegueira','Deficiência física','Deficiência intelectual','Deficiência múltipla','Autismo','Síndrome de Asperger','Síndrome de Rett','Transtorno desintegrativo','Altas habilidades','Síndrome de Down','Transt. globais do desenvolv.'];
