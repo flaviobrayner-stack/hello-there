@@ -611,6 +611,7 @@ export type Database = {
           nationality: string | null
           country: string | null
           residence_number: string | null
+          schooling_elsewhere: string | null
           neighborhood: string | null
           pcd: boolean
           pcd_type: string | null
@@ -646,6 +647,7 @@ export type Database = {
           nationality?: string | null
           country?: string | null
           residence_number?: string | null
+          schooling_elsewhere?: string | null
           neighborhood?: string | null
           pcd?: boolean
           pcd_type?: string | null
@@ -680,6 +682,7 @@ export type Database = {
           nationality?: string | null
           country?: string | null
           residence_number?: string | null
+          schooling_elsewhere?: string | null
           neighborhood?: string | null
           pcd?: boolean
           pcd_type?: string | null
@@ -731,6 +734,7 @@ export type Database = {
           p_enrollment_id: string
           p_nationality: string
           p_residence_number: string
+          p_schooling_elsewhere: string | null
         }
         Returns: undefined
       }
