@@ -43,6 +43,22 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  if(!source){const response=await fetch(stateTemplateUrl);if(!response.ok)throw new Error('Não foi possível carregar o PDF oficial ESTADO. Tente novamente.');source=new Uint8Array(await response.arrayBuffer());}
  const doc=await PDFDocument.load(source);const [front,back,health]=doc.getPages();
  if(!front||!back||!health||doc.getPageCount()!==3)throw new Error('O modelo ESTADO deve conter as três páginas oficiais.');
+ // O PDF original contém avisos de TREINO. Removemos visualmente apenas esses
+ // textos, usando as caixas extraídas do próprio PDF; os campos e quadrinhos oficiais
+ // permanecem intactos.
+ const pageList=[front,back,health];
+ pageList.forEach((page,index)=>{
+  const spans=geometry[index]?.spans ?? [];
+  if(spans.some((span:any)=>String(span.text ?? '').startsWith('TREINO —'))){
+   page.drawRectangle({x:30,y:page.getHeight()-33,width:535.28,height:15,color:rgb(1,1,1)});
+  }
+  spans.filter((span:any)=>String(span.text ?? '').includes('TREINO DA MATRÍCULA 2027')).forEach((span:any)=>{
+   const [x0,y0,x1,y1]=span.box;
+   if([x0,y0,x1,y1].every((v:any)=>typeof v==='number')){
+    page.drawRectangle({x:x0,y:page.getHeight()-y1,width:x1-x0,height:y1-y0,color:rgb(1,1,1)});
+   }
+  });
+ });
  const font=await doc.embedFont(StandardFonts.HelveticaBold);
  const field=(p:PDFPage,v:string|undefined,x:number,y:number,right:number,bottom:number)=>write(p,font,v,[x,y,right,bottom]);
  const date=student.birthDate.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1');
