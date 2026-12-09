@@ -88,42 +88,48 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  doc.setTitle('Ficha de matrícula ESTADO');doc.setSubject('Ficha oficial, questionário socioeconômico e ficha de saúde');
  return doc.save();
 }
-/** Opens the generated ESTADO PDF in an invisible same-tab iframe and
- * invokes the browser print dialog. The ETEMJV HTML print flow is untouched. */
+/** Sends the generated ESTADO form straight to the browser print dialog.
+ * It does not navigate away, open a tab, or change the ETEMJV print flow. */
 export async function openStatePdf(student:StudentInfo) {
  const bytes=await generateStatePdf(student);
- const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));
+ const blob=new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
+ const url=URL.createObjectURL(blob);
  const frame=document.createElement('iframe');
- frame.title='Impressão da ficha ESTADO';
+ frame.title='Preparando impressão da ficha ESTADO';
  frame.setAttribute('aria-hidden','true');
+ // Keep a real viewport-sized PDF surface: Chromium may refuse to print a
+ // PDF plugin hosted in a 1px iframe.
  frame.style.position='fixed';
- frame.style.right='0';
- frame.style.bottom='0';
- frame.style.width='1px';
- frame.style.height='1px';
+ frame.style.inset='0';
+ frame.style.width='100vw';
+ frame.style.height='100vh';
  frame.style.border='0';
- frame.style.opacity='0';
+ frame.style.opacity='0.01';
+ frame.style.zIndex='-1';
  frame.src=url;
- let cleaned=false;
+ let finished=false;
  const cleanup=()=>{
-  if(cleaned)return;
-  cleaned=true;
+  if(finished)return;
+  finished=true;
+  window.removeEventListener('afterprint',cleanup);
   frame.remove();
   URL.revokeObjectURL(url);
  };
  frame.onload=()=>{
+  // The iframe load event can precede the built-in PDF viewer becoming ready.
   window.setTimeout(()=>{
+   if(!frame.isConnected)return;
    try {
     frame.contentWindow?.focus();
     frame.contentWindow?.print();
-   } catch(error) {
+   } catch {
     cleanup();
-    throw error;
+    window.alert('O navegador não conseguiu iniciar a impressão da ficha ESTADO. Tente novamente ou verifique se a impressão de PDFs está habilitada.');
    }
-  },700);
+  },1200);
  };
  window.addEventListener('afterprint',cleanup,{once:true});
  document.body.appendChild(frame);
- // Avoid leaking the temporary PDF if the browser closes the print flow.
+ // Release temporary resources if the browser suppresses the print event.
  window.setTimeout(cleanup,10*60*1000);
 }
