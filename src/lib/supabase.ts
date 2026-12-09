@@ -322,8 +322,9 @@ export async function saveEnrollment(session: SupabaseSession, student: StudentI
   const result = data as { id: string; protocol: string; academic_year: number; status: string };
   // Uma matrícula concluída pode ser editada sem voltar para rascunho.
   // Só fazemos a transição quando a gravação ainda não concluiu o registro.
+  let finalResult = result;
   if (!isDraft && result.status !== "concluida") {
-    return await request<{ id: string; protocol: string; academic_year: number; status: string }>(
+    finalResult = await request<{ id: string; protocol: string; academic_year: number; status: string }>(
       "/rest/v1/rpc/transition_enrollment_status",
       {
         method: "POST",
@@ -332,7 +333,20 @@ export async function saveEnrollment(session: SupabaseSession, student: StudentI
       session.access_token,
     );
   }
-  return result;
+  await request<null>(
+    "/rest/v1/rpc/save_student_identity_details",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        p_enrollment_id: result.id,
+        p_nationality: student.nationality || "Brasileira",
+        p_country: student.nationality === "Estrangeira" ? student.country || "" : "Brasil",
+        p_residence_number: student.residenceNumber || "",
+      }),
+    },
+    session.access_token,
+  );
+  return finalResult;
 }
 
 
@@ -477,7 +491,10 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
       maritalStatus: student['marital_status'] || "",
       phone: student['phone'] || "",
       email: student['email'] || "",
-      address: student['address'] || "",
+      address: (() => { const value = String(student['address'] || ""); const match = value.match(/^(.+?),\s*(\d+[^,]*|s\/?n)\s*(?:,\s*(.*))?$/i); return match ? [match[1], match[3]].filter(Boolean).join(", ") : value; })(),
+      residenceNumber: student['residence_number'] || String(student['address'] || "").match(/^.+?,\s*(\d+[^,]*|s\/?n)\s*(?:,\s*(.*))?$/i)?.[1] || "",
+      nationality: student['nationality'] === 'Estrangeira' ? 'Estrangeira' : 'Brasileira',
+      country: student['country'] || (student['nationality'] === 'Estrangeira' ? '' : 'Brasil'),
       neighborhood: student['neighborhood'] || "",
       city: student['city'] || "",
       uf: student['state'] || "",
