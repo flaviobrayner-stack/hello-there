@@ -88,16 +88,14 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  doc.setTitle('Ficha de matrícula ESTADO');doc.setSubject('Ficha oficial, questionário socioeconômico e ficha de saúde');
  return doc.save();
 }
-/** Opens the generated native PDF in its own tab and sends it to the browser print screen.
- * The ETEMJV HTML print flow is kept completely separate and unchanged. */
+/** Opens the generated native PDF in the current tab, avoiding popup blockers.
+ * The ETEMJV HTML print flow remains completely separate and unchanged. */
 export async function openStatePdf(student:StudentInfo) {
- const tab=window.open('about:blank','_blank');
- if(!tab)throw new Error('Permita abrir uma nova aba para imprimir a ficha ESTADO.');
- try {
-  const bytes=await generateStatePdf(student);
-  const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));
-  tab.onload=()=>{tab.focus();tab.print();};
-  tab.location.replace(url);
-  window.setTimeout(()=>URL.revokeObjectURL(url),300000);
- } catch(error) {tab.close();throw error;}
+ const bytes=await generateStatePdf(student);
+ const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));
+ // Navigate the same tab to the native PDF viewer. The browser's PDF toolbar
+ // provides the print command without creating a popup or a second window.
+ window.location.assign(url);
+ // Keep the object URL alive while the browser PDF viewer is using it.
+ window.setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
 }
