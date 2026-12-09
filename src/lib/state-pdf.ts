@@ -78,7 +78,14 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  const complement=address?.[3]??student.address.split(',').slice(1).join(',').trim();
  g(student.cep.replace(/\D/g,''),[502],0,160);g(student.residenceNumber || address?.[2],[502],160,270);g(complement,[502],270);
  g(street,[528.5]);g(student.neighborhood,[555],0,375);g(student.phone.replace(/\D/g,''),[555],375);
- g(student.city,[581.5],0,375);g(student.uf,[581.5],375,425);
+ const ufByName:Record<string,string>={ACRE:"AC",ALAGOAS:"AL",AMAPA:"AP",AMAZONAS:"AM",BAHIA:"BA",CEARA:"CE",DISTRITOFEDERAL:"DF",ESPIRITOSANTO:"ES",GOIAS:"GO",MARANHAO:"MA",MATOGROSSO:"MT",MATOGROSSODOSUL:"MS",MINASGERAIS:"MG",PARA:"PA",PARAIBA:"PB",PARANA:"PR",PERNAMBUCO:"PE",PIAUI:"PI",RIODEJANEIRO:"RJ",RIOGRANDEDONORTE:"RN",RIOGRANDEDOSUL:"RS",RONDONIA:"RO",RORAIMA:"RR",SANTACATARINA:"SC",SAOPAULO:"SP",SERGIPE:"SE",TOCANTINS:"TO"};
+ const validUfs=new Set(Object.values(ufByName));
+ const cleanUf=(value:string|undefined)=>{const normalized=normalize(value??"").replace(/[^A-Z]/g,"");return validUfs.has(normalized)?normalized:ufByName[normalized]??"";};
+ const cityAsUf=cleanUf(student.city);
+ const savedUf=cleanUf(student.uf);
+ const pdfCity=cityAsUf&&!savedUf?(student.uf||""):student.city;
+ const pdfUf=savedUf||cityAsUf;
+ g(pdfCity,[581.5],0,375);g(pdfUf,[581.5],375,425);
  const choose=(labels:readonly string[],v:string|undefined,top:number,min=0,max=600)=>{if(!v)return;const index=labels.findIndex(l=>normalize(l)===normalize(v));if(index>=0)mark(front,boxes(0,top,min,max)[index]);};
  choose(['Brasileira','Estrangeira'],student.nationality || 'Brasileira',365.5);
  choose(['Não','Em hospital','Em domicílio'],student.schoolingElsewhere,667.5,0,200);
