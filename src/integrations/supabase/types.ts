@@ -608,6 +608,9 @@ export type Database = {
           full_name: string
           id: string
           marital_status: string | null
+          nationality: string | null
+          country: string | null
+          residence_number: string | null
           neighborhood: string | null
           pcd: boolean
           pcd_type: string | null
@@ -640,6 +643,9 @@ export type Database = {
           full_name: string
           id?: string
           marital_status?: string | null
+          nationality?: string | null
+          country?: string | null
+          residence_number?: string | null
           neighborhood?: string | null
           pcd?: boolean
           pcd_type?: string | null
@@ -671,6 +677,9 @@ export type Database = {
           full_name?: string
           id?: string
           marital_status?: string | null
+          nationality?: string | null
+          country?: string | null
+          residence_number?: string | null
           neighborhood?: string | null
           pcd?: boolean
           pcd_type?: string | null
@@ -715,6 +724,15 @@ export type Database = {
       public_enrollment_overview: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      save_student_identity_details: {
+        Args: {
+          p_country: string
+          p_enrollment_id: string
+          p_nationality: string
+          p_residence_number: string
+        }
+        Returns: undefined
       }
       save_enrollment_with_socioeconomic: {
         Args: {
