@@ -110,6 +110,7 @@ export function EnrollmentWizard({
       residenceNumber: "",
       nationality: "Brasileira",
       country: "Brasil",
+      schoolingElsewhere: undefined,
       neighborhood: "",
       city: "Bezerros",
       uf: "PE",
@@ -803,6 +804,30 @@ export function EnrollmentWizard({
                       />
                     </div>
                   )}
+                </div>
+
+                {/* Escolarização em outro espaço */}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                      RECEBE ESCOLARIZAÇÃO EM OUTRO ESPAÇO?
+                    </label>
+                    <select
+                      value={student.schoolingElsewhere || ""}
+                      onChange={(e) =>
+                        setStudent((prev) => ({
+                          ...prev,
+                          schoolingElsewhere: (e.target.value || undefined) as StudentInfo["schoolingElsewhere"],
+                        }))
+                      }
+                      className={inputClass}
+                    >
+                      <option value="">Selecione uma resposta</option>
+                      <option value="Não">Não</option>
+                      <option value="Em hospital">Em hospital</option>
+                      <option value="Em domicílio">Em domicílio</option>
+                    </select>
+                  </div>
                 </div>
 
                 {/* Endereço */}
