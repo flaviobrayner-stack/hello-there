@@ -429,6 +429,11 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
 
   return enrollments.map((enrollment) => {
     const student = enrollment['students'] || {};
+    const rawBirthplace = String(student["birthplace"] || "").trim();
+    const birthplaceUfSuffix = rawBirthplace.match(/\s*[-/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/i)?.[1]?.toUpperCase() || "";
+    const birthplaceName = birthplaceUfSuffix
+      ? rawBirthplace.replace(/\s*[-/]\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/i, "").trim()
+      : rawBirthplace;
     const parents = parentsByEnrollment.get(enrollment['id']) || [];
     const motherRow = parents.find((row) => row['relationship_type'] === "mae");
     const fatherRow = parents.find((row) => row['relationship_type'] === "pai");
@@ -495,8 +500,8 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
       rgIssuer: student['rg_issuer'] || "",
       birthDate: student['birth_date'] || "",
       age: student['birth_date'] ? Math.max(0, new Date().getFullYear() - new Date(student['birth_date']).getFullYear()) : 0,
-      placeOfBirth: student['birthplace'] || "",
-      placeOfBirthUf: student["birthplace_uf"] || "",
+      placeOfBirth: birthplaceName,
+      placeOfBirthUf: student["birthplace_uf"] || birthplaceUfSuffix,
       gender: student['sex'] === "M" || student['sex'] === "Masculino" ? "Masculino" : student['sex'] === "F" || student['sex'] === "Feminino" ? "Feminino" : "Não informado",
       maritalStatus: student['marital_status'] || "",
       phone: student['phone'] || "",
