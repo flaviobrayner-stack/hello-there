@@ -74,8 +74,10 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  g(student.mother.occupation,[347.5],0,295);g(student.father.occupation,[347.5],295);
  g(student.placeOfBirth,[389],0,515);g(student.placeOfBirthUf,[389],515);
  const address=student.address.match(/^(.+?),\s*(\d+[^,]*|s\/?n)\s*(?:,\s*(.*))?$/i);
- g(student.cep.replace(/\D/g,''),[502],0,160);g(student.residenceNumber || address?.[2],[502],160,270);g(address?.[3],[502],270);
- g(address?.[1]??student.address,[528.5]);g(student.neighborhood,[555],0,375);g(student.phone.replace(/\D/g,''),[555],375);
+ const street=address?.[1]??student.address.split(',')[0].trim();
+ const complement=address?.[3]??student.address.split(',').slice(1).join(',').trim();
+ g(student.cep.replace(/\D/g,''),[502],0,160);g(student.residenceNumber || address?.[2],[502],160,270);g(complement,[502],270);
+ g(street,[528.5]);g(student.neighborhood,[555],0,375);g(student.phone.replace(/\D/g,''),[555],375);
  g(student.city,[581.5],0,375);g(student.uf,[581.5],375,425);
  const choose=(labels:readonly string[],v:string|undefined,top:number,min=0,max=600)=>{if(!v)return;const index=labels.findIndex(l=>normalize(l)===normalize(v));if(index>=0)mark(front,boxes(0,top,min,max)[index]);};
  choose(['Brasileira','Estrangeira'],student.nationality || 'Brasileira',365.5);
