@@ -81,6 +81,7 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  g(student.city,[581.5],0,375);g(student.uf,[581.5],375,425);
  const choose=(labels:readonly string[],v:string|undefined,top:number,min=0,max=600)=>{if(!v)return;const index=labels.findIndex(l=>normalize(l)===normalize(v));if(index>=0)mark(front,boxes(0,top,min,max)[index]);};
  choose(['Brasileira','Estrangeira'],student.nationality || 'Brasileira',365.5);
+ choose(['Não','Em hospital','Em domicílio'],student.schoolingElsewhere,667.5,0,200);
  if(student.nationality === 'Estrangeira') field(front,student.country,255,365.5,559.28,376);
  choose(['Masculino','Feminino'],student.gender,237,0,180);choose(['Branca','Preta','Parda','Amarela','Indígena','Não declarada'],student.race==='Não declarada'?undefined:student.race,237,180);
  if(typeof student.isPcd==='boolean')choose(['Não','Sim'],student.isPcd?'Sim':'Não',407);
