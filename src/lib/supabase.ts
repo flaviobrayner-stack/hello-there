@@ -466,6 +466,14 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
     const blood = health?.['blood_type'] && health['blood_type'] !== "Não informado"
       ? health['blood_type'] + (health['rh_factor'] || "")
       : "Não informado";
+    const brazilianUfs = new Set(["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"]);
+    const storedCity = String(student['city'] || "").trim();
+    const storedState = String(student['state'] || "").trim();
+    // Corrige registros legados em que município e UF foram gravados invertidos.
+    const cityIsUf = brazilianUfs.has(storedCity.toUpperCase());
+    const stateIsUf = brazilianUfs.has(storedState.toUpperCase());
+    const municipality = cityIsUf && !stateIsUf ? storedState : storedCity;
+    const stateUf = stateIsUf ? storedState : cityIsUf ? storedCity : storedState;
     return {
       id: enrollment['id'],
       socioeconomic: socioeconomicByEnrollment.get(enrollment['id']) ?? {},
@@ -498,8 +506,8 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
       country: student['country'] || (student['nationality'] === 'Estrangeira' ? '' : 'Brasil'),
       schoolingElsewhere: student['schooling_elsewhere'] === 'Não' || student['schooling_elsewhere'] === 'Em hospital' || student['schooling_elsewhere'] === 'Em domicílio' ? student['schooling_elsewhere'] : undefined,
       neighborhood: student['neighborhood'] || "",
-      city: student['city'] || "",
-      uf: student['state'] || "",
+      city: municipality,
+      uf: stateUf,
       cep: student['cep_digits'] || "",
       race: ({"branca":"Branca","preta":"Preta","parda":"Parda","amarela":"Amarela","indigena":"Indígena","nao_declarada":"Não declarada"} as Record<string, StudentInfo["race"]>)[student['race_color']] || "Não declarada",
       isPcd: Boolean(student['pcd']),
