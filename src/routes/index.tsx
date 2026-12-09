@@ -1839,7 +1839,7 @@ function Index() {
                 </div>
                 <button type="button" onClick={() => setPdfDialogOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Fechar</button>
               </div>
-              <EnrollmentDocumentPreview data={toEnrollmentDocumentPreviewData(selectedStudent)} onStatePrint={() => { void openStatePdf(statePdfStudent ?? selectedStudent).catch(error => { const message = error instanceof Error ? error.message : "Não foi possível gerar o PDF ESTADO."; setNotice(message); window.alert(message); }); }} />
+              <EnrollmentDocumentPreview data={toEnrollmentDocumentPreviewData(selectedStudent)} onStatePrint={() => { setPdfDialogOpen(false); void openStatePdf(selectedStudent).catch(error => { const message = error instanceof Error ? error.message : "Não foi possível abrir a impressão ESTADO."; setNotice(message); window.alert(message); }); }} />
             </div>
           </div>
         );
