@@ -162,6 +162,7 @@ function toEnrollmentDocumentPreviewData(s: StudentInfo): EnrollmentDocumentData
     phone: s.phone,
     email: s.email,
     address: s.address,
+    residenceNumber: s.residenceNumber,
     neighborhood: s.neighborhood,
     city: s.city,
     state: s.uf,
