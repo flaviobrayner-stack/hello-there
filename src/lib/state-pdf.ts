@@ -120,8 +120,8 @@ export async function openStatePdf(student:StudentInfo) {
  frame.style.width='100vw';
  frame.style.height='100vh';
  frame.style.border='0';
- frame.style.opacity='0.01';
- frame.style.zIndex='-1';
+ frame.style.opacity='1';
+ frame.style.zIndex='2147483647';
  frame.src=url;
  let finished=false;
  const cleanup=()=>{
