@@ -1122,7 +1122,7 @@ Série/Ano Anterior
                           className={inputClass}
                         />
                       </div>
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid gap-3 sm:grid-cols-3">
                         <div>
                           <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                             CPF da Mãe
@@ -1136,6 +1136,22 @@ Série/Ano Anterior
                               }))
                             }
                             placeholder="000.000.000-00"
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                            RG da Mãe
+                          </label>
+                          <input
+                            value={student.mother.rg || ""}
+                            onChange={(e) =>
+                              setStudent((prev) => ({
+                                ...prev,
+                                mother: { ...prev.mother, rg: e.target.value },
+                              }))
+                            }
+                            placeholder="Número do RG"
                             className={inputClass}
                           />
                         </div>
@@ -1288,7 +1304,7 @@ Série/Ano Anterior
                           className={inputClass}
                         />
                       </div>
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid gap-3 sm:grid-cols-3">
                         <div>
                           <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
                             CPF do Pai
@@ -1302,6 +1318,22 @@ Série/Ano Anterior
                               }))
                             }
                             placeholder="000.000.000-00"
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                            RG do Pai
+                          </label>
+                          <input
+                            value={student.father.rg || ""}
+                            onChange={(e) =>
+                              setStudent((prev) => ({
+                                ...prev,
+                                father: { ...prev.father, rg: e.target.value },
+                              }))
+                            }
+                            placeholder="Número do RG"
                             className={inputClass}
                           />
                         </div>
