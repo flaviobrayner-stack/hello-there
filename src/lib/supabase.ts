@@ -6,6 +6,9 @@ const SUPABASE_KEY = (import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] as string
 const SESSION_KEY = "matricula2026.supabase.session";
 const APP_URL = "https://matriculaetemjv.lovable.app";
 
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- PostgREST rows are dynamically shaped and narrowed at their mapping boundaries. */
+type DatabaseRow = Record<string, any>;
+
 export interface SupabaseSession {
   access_token: string;
   refresh_token: string;
