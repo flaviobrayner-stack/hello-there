@@ -5,7 +5,7 @@ import { socioeconomicLines } from './socioeconomic';
 import type { StudentInfo } from './types';
 export const stateTemplateUrl = asset.url;
 type Rect = number[];
-type PdfTextSpan = { text?: string; box: [number, number, number, number] };
+type PdfTextSpan = { text?: string; box: number[] };
 const upper = (v: string | undefined) => (v ?? '').trim().toLocaleUpperCase('pt-BR');
 const normalize = (v: string) => upper(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function write(page: PDFPage,font: PDFFont,value: string | undefined,box: Rect) {
@@ -55,7 +55,7 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
   }
   spans.filter((span)=>String(span.text ?? '').includes('TREINO DA MATRÍCULA 2027')).forEach((span)=>{
    const [x0,y0,x1,y1]=span.box;
-   if([x0,y0,x1,y1].every(Number.isFinite)){
+   if(x0!==undefined&&y0!==undefined&&x1!==undefined&&y1!==undefined&&[x0,y0,x1,y1].every(Number.isFinite)){
     page.drawRectangle({x:x0,y:page.getHeight()-y1,width:x1-x0,height:y1-y0,color:rgb(1,1,1)});
    }
   });
