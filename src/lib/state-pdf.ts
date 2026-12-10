@@ -53,7 +53,7 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
   if(spans.some((span)=>String(span.text ?? '').startsWith('TREINO —'))){
    page.drawRectangle({x:30,y:page.getHeight()-33,width:535.28,height:15,color:rgb(1,1,1)});
   }
-  spans.filter((span)=>String(span.text ?? '').includes('TREINO DA MATRÍCULA 2027')).forEach((span:any)=>{
+  spans.filter((span)=>String(span.text ?? '').includes('TREINO DA MATRÍCULA 2027')).forEach((span)=>{
    const [x0,y0,x1,y1]=span.box;
    if([x0,y0,x1,y1].every(Number.isFinite)){
     page.drawRectangle({x:x0,y:page.getHeight()-y1,width:x1-x0,height:y1-y0,color:rgb(1,1,1)});
