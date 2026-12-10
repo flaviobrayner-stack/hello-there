@@ -404,7 +404,7 @@ const emptyGuardian = () => ({
  * operators can read only health records linked to enrollments they created (enforced by RLS). */
 export async function listEnrollments(session: SupabaseSession): Promise<StudentInfo[]> {
   const profile = await getProfile(session);
-  const enrollments = await request<Array<Record<string, any>>>(
+  const enrollments = await request<Array<DatabaseRow>>(
     "/rest/v1/enrollments?select=*,students(*),courses(name)&order=created_at.desc",
     {}, session.access_token,
   );
@@ -412,18 +412,18 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
   const ids = enrollments.map((row) => row['id']).filter((id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id));
   const inFilter = "in.(" + ids.join(",") + ")";
   const [parentRows, documentRows, healthRows, socioeconomicRows] = await Promise.all([
-    request<Array<Record<string, any>>>("/rest/v1/parents_guardians?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
-    request<Array<Record<string, any>>>("/rest/v1/documents?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
+    request<Array<DatabaseRow>>("/rest/v1/parents_guardians?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
+    request<Array<DatabaseRow>>("/rest/v1/documents?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
     // RLS limits operators to health records for enrollments they created;
     // admins can read all. Fetch for both roles so the ESTADO print receives
     // the same saved health details that are available in the enrollment form.
-    request<Array<Record<string, any>>>("/rest/v1/health_records?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
+    request<Array<DatabaseRow>>("/rest/v1/health_records?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
     request<Array<{enrollment_id: string; answers: SocioeconomicAnswers}>>("/rest/v1/enrollment_socioeconomic?select=enrollment_id,answers&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
   ]);
   const socioeconomicByEnrollment = new Map(socioeconomicRows.map(row => [row.enrollment_id, validateSocioeconomic(row.answers)]));
-  const parentsByEnrollment = new Map<string, Array<Record<string, any>>>();
-  const documentsByEnrollment = new Map<string, Array<Record<string, any>>>();
-  const healthByEnrollment = new Map<string, Record<string, any>>();
+  const parentsByEnrollment = new Map<string, Array<DatabaseRow>>();
+  const documentsByEnrollment = new Map<string, Array<DatabaseRow>>();
+  const healthByEnrollment = new Map<string, DatabaseRow>();
   parentRows.forEach((row) => parentsByEnrollment.set(row['enrollment_id'], [...(parentsByEnrollment.get(row['enrollment_id']) || []), row]));
   documentRows.forEach((row) => documentsByEnrollment.set(row['enrollment_id'], [...(documentsByEnrollment.get(row['enrollment_id']) || []), row]));
   healthRows.forEach((row) => healthByEnrollment.set(row['enrollment_id'], row));
@@ -456,7 +456,7 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
       isMandatory: doc['required'] !== false,
       blocksCompletion: doc['required'] !== false,
     })) as StudentInfo["documents"];
-    const parent = (row: Record<string, any> | undefined) => row ? ({
+    const parent = (row: DatabaseRow | undefined) => row ? ({
       status: row['status'] === "falecido" ? "Falecido(a)" : row['status'] === "nao_se_aplica" ? "Não se aplica" : row['status'] === "nao_informado" ? "Não informado" : "Informado",
       name: row['full_name'] || "", cpf: row['cpf_digits'] || "", rg: row['rg'] || "", rgIssuer: row['rg_issuer'] || "",
       phone: row['phone'] || "", address: row['address'] || "", email: row['email'] || "", occupation: row['profession'] || "",
