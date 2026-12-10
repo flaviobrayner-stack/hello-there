@@ -5,7 +5,7 @@ import { socioeconomicLines } from './socioeconomic';
 import type { StudentInfo } from './types';
 export const stateTemplateUrl = asset.url;
 type Rect = number[];
-type PdfTextSpan = { text?: string; box: number[] };
+type PdfTextSpan = { text?: string; box: [number, number, number, number] };
 const upper = (v: string | undefined) => (v ?? '').trim().toLocaleUpperCase('pt-BR');
 const normalize = (v: string) => upper(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function write(page: PDFPage,font: PDFFont,value: string | undefined,box: Rect) {
@@ -75,7 +75,7 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  g(student.mother.occupation,[347.5],0,295);g(student.father.occupation,[347.5],295);
  g(student.placeOfBirth,[389],0,515);g(student.placeOfBirthUf,[389],515);
  const address=student.address.match(/^(.+?),\s*(\d+[^,]*|s\/?n)\s*(?:,\s*(.*))?$/i);
- const street=address?.[1]??student.address.split(',')[0].trim();
+ const street=address?.[1]??student.address.split(',')[0]?.trim() ?? '';
  const complement=address?.[3]??student.address.split(',').slice(1).join(',').trim();
  g(student.cep.replace(/\D/g,''),[502],0,160);g(student.residenceNumber || address?.[2],[502],160,270);g(complement,[502],270);
  g(street,[528.5]);g(student.neighborhood,[555],0,375);g(student.phone.replace(/\D/g,''),[555],375);
