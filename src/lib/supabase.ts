@@ -516,7 +516,25 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
       city: municipality,
       uf: stateUf,
       cep: student['cep_digits'] || "",
-      race: ({"branca":"Branca","preta":"Preta","parda":"Parda","amarela":"Amarela","indigena":"Indígena","nao_declarada":"Não declarada"} as Record<string, StudentInfo["race"]>)[student['race_color']] || "Não declarada",
+      race: (() => {
+        // O banco pode conter tanto os rótulos do formulário (ex.: "Parda")
+        // quanto os identificadores normalizados de versões anteriores.
+        const raceKey = String(student['race_color'] || "")
+          .normalize("NFD")
+          .replace(/[\\u0300-\\u036f]/g, "")
+          .trim()
+          .toLowerCase();
+        const raceValues: Record<string, StudentInfo["race"]> = {
+          branca: "Branca",
+          preta: "Preta",
+          parda: "Parda",
+          amarela: "Amarela",
+          indigena: "Indígena",
+          "nao declarada": "Não declarada",
+          nao_declarada: "Não declarada",
+        };
+        return raceValues[raceKey] || "Não declarada";
+      })(),
       isPcd: Boolean(student['pcd']),
       pcdType: student['pcd_type'] || "",
       usesSchoolTransport: Boolean(student['school_transport']),
