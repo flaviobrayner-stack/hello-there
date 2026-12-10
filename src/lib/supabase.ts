@@ -414,9 +414,10 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
   const [parentRows, documentRows, healthRows, socioeconomicRows] = await Promise.all([
     request<Array<Record<string, any>>>("/rest/v1/parents_guardians?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
     request<Array<Record<string, any>>>("/rest/v1/documents?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
-    profile.role === "admin"
-      ? request<Array<Record<string, any>>>("/rest/v1/health_records?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token)
-      : Promise.resolve([] as Array<Record<string, any>>),
+    // RLS limits operators to health records for enrollments they created;
+    // admins can read all. Fetch for both roles so the ESTADO print receives
+    // the same saved health details that are available in the enrollment form.
+    request<Array<Record<string, any>>>("/rest/v1/health_records?select=*&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
     request<Array<{enrollment_id: string; answers: SocioeconomicAnswers}>>("/rest/v1/enrollment_socioeconomic?select=enrollment_id,answers&enrollment_id=" + encodeURIComponent(inFilter), {}, session.access_token),
   ]);
   const socioeconomicByEnrollment = new Map(socioeconomicRows.map(row => [row.enrollment_id, validateSocioeconomic(row.answers)]));
