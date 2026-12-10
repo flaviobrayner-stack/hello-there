@@ -110,7 +110,6 @@ export function EnrollmentWizard({
       residenceNumber: "",
       nationality: "Brasileira",
       country: "Brasil",
-      schoolingElsewhere: undefined,
       neighborhood: "",
       city: "Bezerros",
       uf: "PE",
@@ -796,7 +795,7 @@ export function EnrollmentWizard({
                       value={student.nationality || "Brasileira"}
                       onChange={(e) => setStudent((prev) => ({
                         ...prev,
-                        nationality: e.target.value as StudentInfo["nationality"],
+                        nationality: e.target.value === "Estrangeira" ? "Estrangeira" : "Brasileira",
                         country: e.target.value === "Brasileira" ? "Brasil" : "",
                       }))}
                       className={inputClass}
@@ -829,10 +828,12 @@ export function EnrollmentWizard({
                     <select
                       value={student.schoolingElsewhere || ""}
                       onChange={(e) =>
-                        setStudent((prev) => ({
-                          ...prev,
-                          schoolingElsewhere: (e.target.value || undefined) as StudentInfo["schoolingElsewhere"],
-                        }))
+                        setStudent((prev) => {
+                          const { schoolingElsewhere: _previousValue, ...rest } = prev;
+                          return e.target.value
+                            ? { ...rest, schoolingElsewhere: e.target.value as NonNullable<StudentInfo["schoolingElsewhere"]> }
+                            : rest;
+                        })
                       }
                       className={inputClass}
                     >
