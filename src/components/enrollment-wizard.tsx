@@ -97,7 +97,7 @@ export function EnrollmentWizard({
       socialName: "",
       cpf: "",
       rg: "",
-      rgIssuer: "SDS/PE",
+      rgIssuer: "",
       birthDate: "",
       age: 0,
       placeOfBirth: "Bezerros",
@@ -133,7 +133,7 @@ export function EnrollmentWizard({
         name: "",
         cpf: "",
         rg: "",
-        rgIssuer: "SDS/PE",
+        rgIssuer: "",
         maritalStatus: "",
         phone: "",
         address: "",
@@ -147,7 +147,7 @@ export function EnrollmentWizard({
         name: "",
         cpf: "",
         rg: "",
-        rgIssuer: "SDS/PE",
+        rgIssuer: "",
         maritalStatus: "",
         phone: "",
         address: "",
@@ -163,7 +163,7 @@ export function EnrollmentWizard({
         occupation: "",
         cpf: "",
         rg: "",
-        rgIssuer: "SDS/PE",
+        rgIssuer: "",
         address: "",
         phone: "",
         email: "",
@@ -726,7 +726,7 @@ export function EnrollmentWizard({
                       onChange={(e) =>
                         setStudent((prev) => ({ ...prev, rgIssuer: e.target.value }))
                       }
-                      placeholder="Ex: SDS/PE"
+                      placeholder="Digite o órgão expedidor (ex.: SDS/PE)"
                       className={inputClass}
                     />
                   </div>
