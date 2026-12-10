@@ -517,21 +517,21 @@ export async function listEnrollments(session: SupabaseSession): Promise<Student
       uf: stateUf,
       cep: student['cep_digits'] || "",
       race: (() => {
-        // O banco pode conter tanto os rótulos do formulário (ex.: "Parda")
-        // quanto os identificadores normalizados de versões anteriores.
+        // Reconhece os rótulos completos gravados no banco e formatos antigos.
+        // Não remove acentos por expressão regular para evitar perder "Indígena".
         const raceKey = String(student['race_color'] || "")
-          .normalize("NFD")
-          .replace(/[\\u0300-\\u036f]/g, "")
           .trim()
-          .toLowerCase();
+          .toLocaleLowerCase("pt-BR");
         const raceValues: Record<string, StudentInfo["race"]> = {
-          branca: "Branca",
-          preta: "Preta",
-          parda: "Parda",
-          amarela: "Amarela",
-          indigena: "Indígena",
+          "branca": "Branca",
+          "preta": "Preta",
+          "parda": "Parda",
+          "amarela": "Amarela",
+          "indígena": "Indígena",
+          "indigena": "Indígena",
+          "não declarada": "Não declarada",
           "nao declarada": "Não declarada",
-          nao_declarada: "Não declarada",
+          "nao_declarada": "Não declarada",
         };
         return raceValues[raceKey] || "Não declarada";
       })(),
