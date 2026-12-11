@@ -1,6 +1,14 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { getStoredSession } from "./lib/supabase";
+
+// This app keeps its custom Supabase session in localStorage. Attach its bearer
+// to protected server functions; the server still validates the token and role.
+const attachEnrollmentAuth = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  const token = getStoredSession()?.access_token;
+  return next({ headers: token ? { Authorization: `Bearer ${token}` } : {} });
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -26,4 +34,5 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [errorMiddleware, csrfMiddleware],
+  functionMiddleware: [attachEnrollmentAuth],
 }));

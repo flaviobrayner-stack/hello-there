@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PainelChamadaRouteImport } from './routes/painel-chamada'
 import { Route as VisaoGeralMatriculasRouteImport } from './routes/visao-geral-matriculas'
 import { Route as ApiCoursesRouteImport } from './routes/api.courses'
 import { Route as ApiEnrollmentsRouteImport } from './routes/api.enrollments'
@@ -21,6 +22,11 @@ import { Route as ApiAuthSessionRouteImport } from './routes/api.auth.session'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelChamadaRoute = PainelChamadaRouteImport.update({
+  id: '/painel-chamada',
+  path: '/painel-chamada',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VisaoGeralMatriculasRoute = VisaoGeralMatriculasRouteImport.update({
@@ -61,6 +67,7 @@ const ApiAuthSessionRoute = ApiAuthSessionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/painel-chamada': typeof PainelChamadaRoute
   '/visao-geral-matriculas': typeof VisaoGeralMatriculasRoute
   '/api/courses': typeof ApiCoursesRoute
   '/api/enrollments': typeof ApiEnrollmentsRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/painel-chamada': typeof PainelChamadaRoute
   '/visao-geral-matriculas': typeof VisaoGeralMatriculasRoute
   '/api/courses': typeof ApiCoursesRoute
   '/api/enrollments': typeof ApiEnrollmentsRoute
@@ -82,6 +90,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/painel-chamada': typeof PainelChamadaRoute
   '/visao-geral-matriculas': typeof VisaoGeralMatriculasRoute
   '/api/courses': typeof ApiCoursesRoute
   '/api/enrollments': typeof ApiEnrollmentsRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/painel-chamada'
     | '/visao-geral-matriculas'
     | '/api/courses'
     | '/api/enrollments'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/painel-chamada'
     | '/visao-geral-matriculas'
     | '/api/courses'
     | '/api/enrollments'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/painel-chamada'
     | '/visao-geral-matriculas'
     | '/api/courses'
     | '/api/enrollments'
@@ -125,6 +137,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PainelChamadaRoute: typeof PainelChamadaRoute
   VisaoGeralMatriculasRoute: typeof VisaoGeralMatriculasRoute
   ApiCoursesRoute: typeof ApiCoursesRoute
   ApiEnrollmentsRoute: typeof ApiEnrollmentsRoute
@@ -141,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel-chamada': {
+      id: '/painel-chamada'
+      path: '/painel-chamada'
+      fullPath: '/painel-chamada'
+      preLoaderRoute: typeof PainelChamadaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/visao-geral-matriculas': {
@@ -197,6 +217,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PainelChamadaRoute: PainelChamadaRoute,
   VisaoGeralMatriculasRoute: VisaoGeralMatriculasRoute,
   ApiCoursesRoute: ApiCoursesRoute,
   ApiEnrollmentsRoute: ApiEnrollmentsRoute,

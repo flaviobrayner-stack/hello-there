@@ -83,6 +83,47 @@ export type Database = {
           },
         ]
       }
+      call_ticket_sequence: {
+        Row: {
+          last_number: number
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          last_number?: number
+          singleton?: boolean
+        }
+        Update: {
+          last_number?: number
+          singleton?: boolean
+        }
+        Relationships: []
+      }
+      call_tickets: {
+        Row: {
+          called_at: string
+          color: string
+          id: string
+          number: number
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          called_at?: string
+          color: string
+          id?: string
+          number: number
+          request_id: string
+        }
+        Update: {
+          called_at?: string
+          color?: string
+          id?: string
+          number?: number
+          request_id?: string
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           active: boolean
@@ -711,6 +752,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_call_ticket: {
+        Args: { p_color: string; p_request_id: string }
+        Returns: Json
+      }
       create_enrollment_transaction: {
         Args: {
           p_academic_year: number

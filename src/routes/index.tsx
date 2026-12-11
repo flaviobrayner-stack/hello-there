@@ -37,6 +37,7 @@ import {
   FileCheck,
   UserCheck,
   Trash2,
+  Ticket,
 } from "lucide-react";
 
 import {
@@ -57,6 +58,7 @@ import {
 import { maskCpfPrivate } from "../lib/mask";
 import { getProfile, getStoredSession, signIn, signOut, saveEnrollment, deleteEnrollment, listEnrollments, createStaffUser, listStaffUsers, manageStaffUser, sendPasswordRecovery, consumeAuthRedirect, updatePassword, type SupabaseSession } from "../lib/supabase";
 import { DashboardCharts } from "../components/dashboard-charts";
+import { CallDispatch } from "../components/call-dispatch";
 import { openStatePdf } from "../lib/state-pdf";
 import { EnrollmentWizard } from "../components/enrollment-wizard";
 import { AdminUsersDialog } from "../components/admin-users-dialog";
@@ -80,7 +82,7 @@ export const Route = createFileRoute("/")({
 });
 
 type Section =
-  "dashboard" | "matriculas" | "nova" | "saude-emergencia" | "documentos" | "documentos-gerados" | "configuracoes";
+  "dashboard" | "chamada" | "matriculas" | "nova" | "saude-emergencia" | "documentos" | "documentos-gerados" | "configuracoes";
 
 function StatusBadge({ status }: { status: StudentInfo["status"] }) {
   const styles = {
@@ -611,6 +613,7 @@ function Index() {
   // Navigation Items
   const navItems = [
     { id: "dashboard" as const, label: "Visão geral", icon: LayoutDashboard },
+    { id: "chamada" as const, label: "Chamada de Matrículas", icon: Ticket },
     { id: "matriculas" as const, label: "Matrículas", icon: GraduationCap },
     { id: "saude-emergencia" as const, label: "Pesquisa de Saúde e Emergência", icon: HeartPulse },
     { id: "documentos" as const, label: "Documentação oficial", icon: FileText },
@@ -625,6 +628,8 @@ function Index() {
   const title =
     section === "dashboard"
       ? "Painel Administrativo"
+      : section === "chamada"
+        ? "Chamada de Matrículas"
       : section === "matriculas"
         ? "Gestão de Matrículas"
         : section === "nova"
@@ -958,6 +963,8 @@ function Index() {
               </button>
             </div>
           )}
+
+          {section === "chamada" && <CallDispatch />}
 
           {/* 1. SECTION: DASHBOARD */}
           {section === "dashboard" && (

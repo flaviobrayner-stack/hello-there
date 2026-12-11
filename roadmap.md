@@ -1,6 +1,6 @@
-# Sistema de Matrícula 2027 — ESTADO
-- [ ] Preservar ETEMJV e isolar impressão ESTADO.
-- [ ] Inspecionar e limpar PDF oficial sem remover conteúdo do formulário.
-- [ ] Adicionar 15 perguntas socioeconômicas e persistência privada compatível.
-- [ ] Preencher PDF ESTADO com dados e respostas reais.
-- [ ] Testar salvamento/edição/impressão; conferir PDF, testes e build; registrar commit sem publicar.
+# Chamada de Matrículas
+- [ ] Criar sequência global atômica e histórico público sem dados pessoais no Supabase.
+- [ ] Adicionar a seção Chamada de Matrículas com fichas branca e verde, confirmação e histórico.
+- [ ] Criar /painel-chamada público com realtime, consulta de segurança e anúncio em voz.
+- [ ] Testar sequência, recarregamento, duas abas, erros, responsividade e áudio.
+- [ ] Validar testes/build, revisar e commitar sem publicar sem autorização.
