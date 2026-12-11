@@ -398,5 +398,85 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
         }
       }
     `}</style>
+
+    <style>{`
+      @media print {
+        /* Último ajuste: usar a largura útil da folha e três colunas para evitar redução da ficha. */
+        .ficha-preview article.ficha-enrollment {
+          display: block !important;
+          width: 100% !important;
+          height: 285mm !important;
+          min-height: 285mm !important;
+          max-height: 285mm !important;
+          box-sizing: border-box !important;
+          margin: 0 !important;
+          padding: 5mm 6mm !important;
+          overflow: hidden !important;
+          text-align: left !important;
+          justify-content: flex-start !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-logo {
+          width: 165px !important;
+          margin: 0 auto 4px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-school {
+          font-size: 13px !important;
+          line-height: 1.12 !important;
+          margin: 0 0 4px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-title {
+          font-size: 22px !important;
+          line-height: 1.1 !important;
+          margin: 3px 0 7px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-photo-box {
+          top: 5mm !important;
+          right: 6mm !important;
+          width: 56px !important;
+          height: 75px !important;
+          font-size: 9px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-grid {
+          display: grid !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          column-gap: 12px !important;
+          row-gap: 1px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-section {
+          font-size: 13px !important;
+          line-height: 1.08 !important;
+          margin: 4px 0 2px !important;
+          padding: 2px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-field {
+          font-size: 12.5px !important;
+          line-height: 1.08 !important;
+          margin: 1px 0 !important;
+          overflow-wrap: anywhere !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-enrollment-signatures {
+          margin-top: 5px !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-enrollment-date {
+          font-size: 12px !important;
+          margin: 4px 0 10px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-responsible-sign {
+          margin: 0 0 9px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-school-signatures {
+          grid-template-columns: 1fr 1fr !important;
+          gap: 18px !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-sign {
+          font-size: 11.5px !important;
+          line-height: 1.08 !important;
+          margin: 0 !important;
+          padding-top: 4px !important;
+        }
+      }
+    `}</style>
   </div>;
 }
