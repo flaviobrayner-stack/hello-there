@@ -18,9 +18,10 @@ function write(page: PDFPage,font: PDFFont,value: string | undefined,box: Rect) 
  if(size<4) throw new Error('Um campo é longo demais para o espaço do formulário ESTADO. Revise-o antes de imprimir.');
  page.drawText(text,{x:x+3,y:page.getHeight()-bottom+Math.max(2,(bottom-top-size)/2),size,font,color:rgb(0,0,0)});
 }
-function grid(page:PDFPage,font:PDFFont,value:string|undefined,rects:Rect[],label:string) {
- const chars=Array.from(upper(value).replace(/\\s+/g,' ').trim());
- if(chars.length>rects.length) throw new Error(`O campo \"${label}\" contém ${chars.length} caracteres, mas o formulário ESTADO oferece ${rects.length} quadrinhos. Reduza ou abrevie esse campo no cadastro e tente imprimir novamente.`);
+function grid(page:PDFPage,font:PDFFont,value:string|undefined,rects:Rect[],_label:string) {
+ // O formulário oficial tem quantidade fixa de quadrinhos. Quando o texto
+ // exceder o espaço, imprime somente o trecho que cabe, sem bloquear a ficha.
+ const chars=Array.from(upper(value).replace(/\s+/g,' ').trim()).slice(0,rects.length);
  rects.forEach((r,i)=>{ const c=chars[i]; if(!c||c===' ')return; const [x,top,right,bottom]=r; if(x===undefined||top===undefined||right===undefined||bottom===undefined)return;
   const size=Math.min(10,(right-x)-3); const width=font.widthOfTextAtSize(c,size);
   page.drawText(c,{x:x+(right-x-width)/2,y:page.getHeight()-bottom+(bottom-top-size)/2+1,size,font,color:rgb(0,0,0)});
