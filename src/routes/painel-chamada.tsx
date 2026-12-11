@@ -101,7 +101,7 @@ function CallDisplayPanel() {
         setCalls((previous) => mergeCallTickets(rows, previous).slice(0, 8));
         hydratedRef.current = true;
       } else {
-        const unseen = rows.filter((ticket) => !knownIdsRef.current.has(ticket.id)).sort((a, b) => a.number - b.number);
+        const unseen = rows.filter((ticket) => !knownIdsRef.current.has(ticket.id)).sort((a, b) => new Date(a.called_at).getTime() - new Date(b.called_at).getTime());
         unseen.forEach((ticket) => receiveCall(ticket, false));
         const newest = unseen.at(-1);
         if (newest && soundReadyRef.current && !mutedRef.current) announceRef.current(newest);
