@@ -167,6 +167,40 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
           width: 100% !important;
         }
       }
+
+    <style>{`
+      @media print {
+        /* Ficha de matrícula: aproveitar a folha A4 inteira com texto legível e assinaturas na mesma página. */
+        .ficha-preview .ficha-enrollment {
+          box-sizing: border-box !important;
+          height: 285mm !important;
+          min-height: 285mm !important;
+          max-height: 285mm !important;
+          overflow: hidden !important;
+          padding: 4mm !important;
+          font-size: 11px !important;
+          line-height: 1.08 !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+          break-after: page !important;
+          page-break-after: always !important;
+        }
+        .ficha-preview .ficha-enrollment .ficha-logo { width: 105px !important; margin: 0 auto 2px !important; }
+        .ficha-preview .ficha-enrollment .ficha-school { font-size: 10.5px !important; line-height: 1.08 !important; margin: 0 0 4px !important; }
+        .ficha-preview .ficha-enrollment .ficha-title { font-size: 17px !important; line-height: 1.08 !important; margin: 3px 0 7px !important; }
+        .ficha-preview .ficha-enrollment .ficha-photo-box { top: 3mm !important; right: 3mm !important; width: 43px !important; height: 58px !important; font-size: 8px !important; }
+        .ficha-preview .ficha-enrollment .ficha-section { font-size: 10.5px !important; line-height: 1.05 !important; margin: 3px 0 2px !important; padding: 1.5px !important; }
+        .ficha-preview .ficha-enrollment .ficha-grid { gap: 0 7px !important; }
+        .ficha-preview .ficha-enrollment .ficha-field { font-size: 10.5px !important; line-height: 1.08 !important; margin: 1px 0 !important; overflow-wrap: anywhere !important; }
+        .ficha-preview .ficha-enrollment-signatures { margin-top: 5px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+        .ficha-preview .ficha-enrollment-date { font-size: 10.5px !important; line-height: 1.05 !important; margin: 4px 0 10px !important; }
+        .ficha-preview .ficha-responsible-sign { margin: 0 0 10px !important; }
+        .ficha-preview .ficha-school-signatures { gap: 16px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+        .ficha-preview .ficha-enrollment .ficha-sign { font-size: 10px !important; line-height: 1.05 !important; margin: 0 !important; padding-top: 3px !important; }
+        .ficha-preview .ficha-responsible-sign .ficha-sign { width: 55% !important; }
+        .ficha-preview .ficha-school-signatures .ficha-sign { width: 100% !important; }
+      }
+    `}</style>
     `}</style>
   </div>;
 }
