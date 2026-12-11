@@ -478,6 +478,19 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
 
     <style>{`
       @media print {
+        /* Impressão 1 / ETEMJV: pequeno espaço extra para a assinatura no documento de entrega. */
+        .ficha-preview article.ficha-landscape .ficha-two > section:first-child > .ficha-sign {
+          margin-top: 12mm !important;
+          min-height: 10mm !important;
+          padding-top: 4px !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+      }
+    `}</style>
+
+    <style>{`
+      @media print {
         /* Impressão 1 / ETEMJV: reservar espaço real para escrever as assinaturas,
            com atenção especial à assinatura do responsável pela matrícula. */
         .ficha-preview article.ficha-enrollment .ficha-responsible-sign {
