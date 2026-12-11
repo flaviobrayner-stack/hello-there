@@ -124,42 +124,59 @@ export async function openStatePdf(student:StudentInfo) {
  const bytes=await generateStatePdf(student);
  const blob=new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
  const url=URL.createObjectURL(blob);
+ const overlay=document.createElement('div');
+ overlay.setAttribute('role','dialog');
+ overlay.setAttribute('aria-label','Pré-visualização da ficha ESTADO');
+ Object.assign(overlay.style,{
+  position:'fixed',inset:'0',zIndex:'2147483647',display:'flex',
+  flexDirection:'column',background:'#1f2937'
+ });
+ const toolbar=document.createElement('div');
+ Object.assign(toolbar.style,{
+  display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',
+  padding:'10px 16px',background:'#fff',color:'#111827',
+  fontFamily:'Arial,sans-serif',fontSize:'14px'
+ });
+ const caption=document.createElement('strong');
+ caption.textContent='Pré-visualização — Ficha ESTADO';
+ const actions=document.createElement('div');
+ Object.assign(actions.style,{display:'flex',gap:'8px'});
+ const printButton=document.createElement('button');
+ printButton.type='button';
+ printButton.textContent='Imprimir';
+ Object.assign(printButton.style,{padding:'9px 16px',border:'0',borderRadius:'6px',background:'#123d76',color:'#fff',fontWeight:'700',cursor:'pointer'});
+ const closeButton=document.createElement('button');
+ closeButton.type='button';
+ closeButton.textContent='Fechar';
+ Object.assign(closeButton.style,{padding:'9px 16px',border:'1px solid #9ca3af',borderRadius:'6px',background:'#fff',color:'#111827',fontWeight:'700',cursor:'pointer'});
  const frame=document.createElement('iframe');
- frame.title='Preparando impressão da ficha ESTADO';
- frame.setAttribute('aria-hidden','true');
- // Keep a real viewport-sized PDF surface: Chromium may refuse to print a
- // PDF plugin hosted in a 1px iframe.
- frame.style.position='fixed';
- frame.style.inset='0';
- frame.style.width='100vw';
- frame.style.height='100vh';
- frame.style.border='0';
- frame.style.opacity='1';
- frame.style.zIndex='2147483647';
+ frame.title='Pré-visualização do PDF ESTADO';
  frame.src=url;
- let finished=false;
+ Object.assign(frame.style,{width:'100%',height:'100%',flex:'1',minHeight:'0',border:'0',background:'#fff'});
+ let disposed=false;
  const cleanup=()=>{
-  if(finished)return;
-  finished=true;
-  window.removeEventListener('afterprint',cleanup);
-  frame.remove();
+  if(disposed)return;
+  disposed=true;
+  printButton.removeEventListener('click',print);
+  closeButton.removeEventListener('click',cleanup);
+  window.removeEventListener('keydown',onKey);
+  overlay.remove();
   URL.revokeObjectURL(url);
  };
- frame.onload=()=>{
-  // The iframe load event can precede the built-in PDF viewer becoming ready.
-  window.setTimeout(()=>{
-   if(!frame.isConnected)return;
-   try {
-    frame.contentWindow?.focus();
-    frame.contentWindow?.print();
-   } catch {
-    cleanup();
-    window.alert('O navegador não conseguiu iniciar a impressão da ficha ESTADO. Tente novamente ou verifique se a impressão de PDFs está habilitada.');
-   }
-  },1200);
+ const print=()=>{
+  try {
+   frame.contentWindow?.focus();
+   frame.contentWindow?.print();
+  } catch {
+   window.alert('Não foi possível iniciar a impressão. Use o ícone de imprimir do próprio visualizador do PDF.');
+  }
  };
- window.addEventListener('afterprint',cleanup,{once:true});
- document.body.appendChild(frame);
- // Release temporary resources if the browser suppresses the print event.
- window.setTimeout(cleanup,10*60*1000);
+ const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')cleanup();};
+ printButton.addEventListener('click',print);
+ closeButton.addEventListener('click',cleanup);
+ window.addEventListener('keydown',onKey);
+ actions.append(printButton,closeButton);
+ toolbar.append(caption,actions);
+ overlay.append(toolbar,frame);
+ document.body.appendChild(overlay);
 }
