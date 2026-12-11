@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Printer } from "lucide-react";
 
 export type EnrollmentDocumentData = {
