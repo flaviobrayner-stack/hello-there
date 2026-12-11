@@ -231,5 +231,29 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
         .ficha-preview .ficha-school-signatures .ficha-sign { width: 100% !important; }
       }
     `}</style>
+
+    <style>{`
+      @media print {
+        /* Reforça o contraste sem alterar os dados ou o desenho dos modelos. */
+        .ficha-preview,
+        .ficha-preview .ficha-paper,
+        .ficha-preview .ficha-paper * {
+          color: #000000 !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          text-shadow: none !important;
+        }
+        .ficha-preview .ficha-paper { background: #ffffff !important; }
+        .ficha-preview .ficha-field b,
+        .ficha-preview .ficha-section,
+        .ficha-preview .ficha-title,
+        .ficha-preview .ficha-school { color: #000000 !important; font-weight: 700 !important; }
+        .ficha-preview .ficha-sign,
+        .ficha-preview .ficha-rule,
+        .ficha-preview .ficha-section,
+        .ficha-preview .ficha-photo-box,
+        .ficha-preview .ficha-check { border-color: #000000 !important; }
+      }
+    `}</style>
   </div>;
 }
