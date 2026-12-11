@@ -475,5 +475,25 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
         }
       }
     `}</style>
+
+    <style>{`
+      @media print {
+        /* Impressão 1 / ETEMJV: reservar espaço real para escrever as assinaturas,
+           com atenção especial à assinatura do responsável pela matrícula. */
+        .ficha-preview article.ficha-enrollment .ficha-responsible-sign {
+          margin-top: 9mm !important;
+          margin-bottom: 6mm !important;
+          min-height: 12mm !important;
+          align-items: flex-start !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-school-signatures {
+          margin-top: 4mm !important;
+        }
+        .ficha-preview article.ficha-enrollment .ficha-sign {
+          padding-top: 3px !important;
+        }
+      }
+    `}</style>
+
   </div>;
 }
