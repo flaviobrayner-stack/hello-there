@@ -599,9 +599,11 @@ export type Database = {
           address: string | null
           birth_date: string | null
           birthplace: string | null
+          birthplace_uf: string | null
           bolsa_familia: boolean | null
           cep_digits: string | null
           city: string | null
+          country: string | null
           cpf_digits: string | null
           created_at: string
           email: string | null
@@ -609,9 +611,6 @@ export type Database = {
           id: string
           marital_status: string | null
           nationality: string | null
-          country: string | null
-          residence_number: string | null
-          schooling_elsewhere: string | null
           neighborhood: string | null
           pcd: boolean
           pcd_type: string | null
@@ -619,9 +618,11 @@ export type Database = {
           previous_class: string | null
           previous_school: string | null
           race_color: string | null
+          residence_number: string | null
           rg: string | null
           rg_issuer: string | null
           school_transport: boolean
+          schooling_elsewhere: string | null
           sex: string | null
           shirt_size: string | null
           social_name: string | null
@@ -635,9 +636,11 @@ export type Database = {
           address?: string | null
           birth_date?: string | null
           birthplace?: string | null
+          birthplace_uf?: string | null
           bolsa_familia?: boolean | null
           cep_digits?: string | null
           city?: string | null
+          country?: string | null
           cpf_digits?: string | null
           created_at?: string
           email?: string | null
@@ -645,9 +648,6 @@ export type Database = {
           id?: string
           marital_status?: string | null
           nationality?: string | null
-          country?: string | null
-          residence_number?: string | null
-          schooling_elsewhere?: string | null
           neighborhood?: string | null
           pcd?: boolean
           pcd_type?: string | null
@@ -655,9 +655,11 @@ export type Database = {
           previous_class?: string | null
           previous_school?: string | null
           race_color?: string | null
+          residence_number?: string | null
           rg?: string | null
           rg_issuer?: string | null
           school_transport?: boolean
+          schooling_elsewhere?: string | null
           sex?: string | null
           shirt_size?: string | null
           social_name?: string | null
@@ -670,9 +672,11 @@ export type Database = {
           address?: string | null
           birth_date?: string | null
           birthplace?: string | null
+          birthplace_uf?: string | null
           bolsa_familia?: boolean | null
           cep_digits?: string | null
           city?: string | null
+          country?: string | null
           cpf_digits?: string | null
           created_at?: string
           email?: string | null
@@ -680,9 +684,6 @@ export type Database = {
           id?: string
           marital_status?: string | null
           nationality?: string | null
-          country?: string | null
-          residence_number?: string | null
-          schooling_elsewhere?: string | null
           neighborhood?: string | null
           pcd?: boolean
           pcd_type?: string | null
@@ -690,9 +691,11 @@ export type Database = {
           previous_class?: string | null
           previous_school?: string | null
           race_color?: string | null
+          residence_number?: string | null
           rg?: string | null
           rg_issuer?: string | null
           school_transport?: boolean
+          schooling_elsewhere?: string | null
           sex?: string | null
           shirt_size?: string | null
           social_name?: string | null
@@ -728,16 +731,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
-      save_student_identity_details: {
-        Args: {
-          p_country: string
-          p_enrollment_id: string
-          p_nationality: string
-          p_residence_number: string
-          p_schooling_elsewhere: string | null
-        }
-        Returns: undefined
-      }
       save_enrollment_with_socioeconomic: {
         Args: {
           p_academic_year: number
@@ -749,6 +742,17 @@ export type Database = {
           p_student: Json
         }
         Returns: Json
+      }
+      save_student_identity_details: {
+        Args: {
+          p_birthplace_uf: string
+          p_country: string
+          p_enrollment_id: string
+          p_nationality: string
+          p_residence_number: string
+          p_schooling_elsewhere: string
+        }
+        Returns: undefined
       }
       transition_enrollment_status: {
         Args: { p_enrollment_id: string; p_new_status: string }
