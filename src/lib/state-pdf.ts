@@ -18,9 +18,9 @@ function write(page: PDFPage,font: PDFFont,value: string | undefined,box: Rect) 
  if(size<4) throw new Error('Um campo é longo demais para o espaço do formulário ESTADO. Revise-o antes de imprimir.');
  page.drawText(text,{x:x+3,y:page.getHeight()-bottom+Math.max(2,(bottom-top-size)/2),size,font,color:rgb(0,0,0)});
 }
-function grid(page:PDFPage,font:PDFFont,value:string|undefined,rects:Rect[]) {
- const chars=Array.from(upper(value));
- if(chars.length>rects.length) throw new Error('Um campo ultrapassa os quadrinhos do formulário ESTADO. Revise-o antes de imprimir.');
+function grid(page:PDFPage,font:PDFFont,value:string|undefined,rects:Rect[],label:string) {
+ const chars=Array.from(upper(value).replace(/\\s+/g,' ').trim());
+ if(chars.length>rects.length) throw new Error(`O campo \"${label}\" contém ${chars.length} caracteres, mas o formulário ESTADO oferece ${rects.length} quadrinhos. Reduza ou abrevie esse campo no cadastro e tente imprimir novamente.`);
  rects.forEach((r,i)=>{ const c=chars[i]; if(!c||c===' ')return; const [x,top,right,bottom]=r; if(x===undefined||top===undefined||right===undefined||bottom===undefined)return;
   const size=Math.min(10,(right-x)-3); const width=font.widthOfTextAtSize(c,size);
   page.drawText(c,{x:x+(right-x-width)/2,y:page.getHeight()-bottom+(bottom-top-size)/2+1,size,font,color:rgb(0,0,0)});
@@ -70,15 +70,15 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  ['Escola Técnica Estadual Maria José Vasconcelos',30,178,355.87,192],[student.quotaType,361.87,178,559.28,192],
  [student.course,30,203,216.7,217],[student.email,222.7,203,430.81,217],[student.phone,436.81,203,559.28,217]];
  fields.forEach(([v,x,y,r,b])=>field(front,v,x,y,r,b));
- const g=(v:string|undefined,tops:number[],min=0,max=600)=>grid(front,font,v,tops.flatMap(t=>boxes(0,t,min,max)));
- g(student.mother.name,[260.5,277.5]);g(student.father.name,[304,321]);
- g(student.mother.occupation,[347.5],0,295);g(student.father.occupation,[347.5],295);
- g(student.placeOfBirth,[389],0,515);g(student.placeOfBirthUf,[389],515);
+ const g=(v:string|undefined,tops:number[],min=0,max=600,label='campo')=>grid(front,font,v,tops.flatMap(t=>boxes(0,t,min,max)),label);
+ g(student.mother.name,[260.5,277.5],0,600,'Nome da mãe');g(student.father.name,[304,321],0,600,'Nome do pai');
+ g(student.mother.occupation,[347.5],0,295,'Profissão da mãe');g(student.father.occupation,[347.5],295,600,'Profissão do pai');
+ g(student.placeOfBirth,[389],0,515,'Naturalidade');g(student.placeOfBirthUf,[389],515,600,'UF de nascimento');
  const address=student.address.match(/^(.+?),\s*(\d+[^,]*|s\/?n)\s*(?:,\s*(.*))?$/i);
  const street=address?.[1]??student.address.split(',')[0]?.trim() ?? '';
  const complement=address?.[3]??student.address.split(',').slice(1).join(',').trim();
- g(student.cep.replace(/\D/g,''),[502],0,160);g(student.residenceNumber || address?.[2],[502],160,270);g(complement,[502],270);
- g(street,[528.5]);g(student.neighborhood,[555],0,375);g(student.phone.replace(/\D/g,''),[555],375);
+ g(student.cep.replace(/\D/g,''),[502],0,160,'CEP');g(student.residenceNumber || address?.[2],[502],160,270,'Número da residência');g(complement,[502],270,600,'Complemento do endereço');
+ g(street,[528.5],0,600,'Logradouro');g(student.neighborhood,[555],0,375,'Bairro');g(student.phone.replace(/\D/g,''),[555],375,600,'Telefone');
  const ufByName:Record<string,string>={ACRE:"AC",ALAGOAS:"AL",AMAPA:"AP",AMAZONAS:"AM",BAHIA:"BA",CEARA:"CE",DISTRITOFEDERAL:"DF",ESPIRITOSANTO:"ES",GOIAS:"GO",MARANHAO:"MA",MATOGROSSO:"MT",MATOGROSSODOSUL:"MS",MINASGERAIS:"MG",PARA:"PA",PARAIBA:"PB",PARANA:"PR",PERNAMBUCO:"PE",PIAUI:"PI",RIODEJANEIRO:"RJ",RIOGRANDEDONORTE:"RN",RIOGRANDEDOSUL:"RS",RONDONIA:"RO",RORAIMA:"RR",SANTACATARINA:"SC",SAOPAULO:"SP",SERGIPE:"SE",TOCANTINS:"TO"};
  const validUfs=new Set(Object.values(ufByName));
  const cleanUf=(value:string|undefined)=>{const normalized=normalize(value??"").replace(/[^A-Z]/g,"");return validUfs.has(normalized)?normalized:ufByName[normalized]??"";};
@@ -86,7 +86,7 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  const savedUf=cleanUf(student.uf);
  const pdfCity=cityAsUf&&!savedUf?(student.uf||""):student.city;
  const pdfUf=savedUf||cityAsUf;
- g(pdfCity,[581.5],0,375);g(pdfUf,[581.5],375,425);
+ g(pdfCity,[581.5],0,375,'Município');g(pdfUf,[581.5],375,425,'UF');
  const choose=(labels:readonly string[],v:string|undefined,top:number,min=0,max=600)=>{if(!v)return;const index=labels.findIndex(l=>normalize(l)===normalize(v));if(index>=0)mark(front,boxes(0,top,min,max)[index]);};
  choose(['Brasileira','Estrangeira'],student.nationality || 'Brasileira',365.5);
  choose(['Não','Em hospital','Em domicílio'],student.schoolingElsewhere,667.5,0,200);
@@ -96,7 +96,7 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  const disability=['Cegueira','Baixa visão','Surdez','Deficiência auditiva','Surdocegueira','Deficiência física','Deficiência intelectual','Deficiência múltipla','Autismo','Síndrome de Asperger','Síndrome de Rett','Transtorno desintegrativo','Altas habilidades','Síndrome de Down','Transt. globais do desenvolv.'];
  const ds=[422,434.5,447,459.5].flatMap(t=>boxes(0,t));disability.forEach((l,i)=>{if(student.isPcd&&normalize(student.pcdType??'')===normalize(l))mark(front,ds[i]);});
  choose(['Urbana','Rural'],student.residenceZone,584);
- if(student.guardian.name){const relation=student.guardian.relationship;const index=relation==='Pai'?0:relation==='Mãe'?1:2;mark(front,boxes(0,617)[index]);if(index===2)g(student.guardian.name,[640.5]);}
+ if(student.guardian.name){const relation=student.guardian.relationship;const index=relation==='Pai'?0:relation==='Mãe'?1:2;mark(front,boxes(0,617)[index]);if(index===2)g(student.guardian.name,[640.5],0,600,'Nome do responsável legal');}
  // Neither nationality nor schooling elsewhere is inferred from birth place or health data.
  choose(['Não','Estado','Prefeitura'],student.schoolTransportProvider,667.5,290);
  if(student.usesSchoolTransport){const transport=student.transportType==='Van'?'Van/kombi':student.transportType==='Outro'?'Outro rodoviário':student.transportType;choose(['Van/kombi','Micro-ônibus','Ônibus','Bicicleta','Tração animal','Outro rodoviário'],transport,689.5);}
