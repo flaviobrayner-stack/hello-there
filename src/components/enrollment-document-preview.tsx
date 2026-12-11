@@ -168,7 +168,6 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
         }
       }
 
-    <style>{`
       @media print {
         /* Ficha de matrícula: aproveitar a folha A4 inteira com texto legível e assinaturas na mesma página. */
         .ficha-preview .ficha-enrollment {
@@ -200,7 +199,6 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
         .ficha-preview .ficha-responsible-sign .ficha-sign { width: 55% !important; }
         .ficha-preview .ficha-school-signatures .ficha-sign { width: 100% !important; }
       }
-    `}</style>
     `}</style>
     <style>{`
       @media print {
