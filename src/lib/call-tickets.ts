@@ -50,7 +50,9 @@ export function callAnnouncement(ticket: Pick<CallTicket, "color" | "number">): 
 export function mergeCallTickets(...groups: CallTicket[][]): CallTicket[] {
   const byId = new Map<string, CallTicket>();
   groups.flat().forEach((ticket) => byId.set(ticket.id, ticket));
-  return [...byId.values()].sort((a, b) => b.number - a.number);
+  // Different colors have independent counters; chronological time, not ticket
+  // number, determines which call is currently displayed.
+  return [...byId.values()].sort((a, b) => new Date(b.called_at).getTime() - new Date(a.called_at).getTime());
 }
 
 /** Public, bounded read: only call number, color and time are returned. */
