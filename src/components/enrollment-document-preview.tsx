@@ -202,5 +202,34 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
       }
     `}</style>
     `}</style>
+    <style>{`
+      @media print {
+        /* Ajuste final da impressão 1: ampliar a ficha sem dividir as assinaturas. */
+        .ficha-preview .ficha-enrollment {
+          box-sizing: border-box !important;
+          height: 285mm !important;
+          min-height: 285mm !important;
+          max-height: 285mm !important;
+          overflow: hidden !important;
+          padding: 5mm 6mm !important;
+          font-size: 12px !important;
+          line-height: 1.12 !important;
+        }
+        .ficha-preview .ficha-enrollment .ficha-logo { width: 130px !important; margin: 0 auto 3px !important; }
+        .ficha-preview .ficha-enrollment .ficha-school { font-size: 12px !important; line-height: 1.12 !important; margin: 0 0 5px !important; }
+        .ficha-preview .ficha-enrollment .ficha-title { font-size: 19px !important; line-height: 1.1 !important; margin: 4px 0 9px !important; }
+        .ficha-preview .ficha-enrollment .ficha-photo-box { top: 4mm !important; right: 4mm !important; width: 50px !important; height: 67px !important; font-size: 9px !important; }
+        .ficha-preview .ficha-enrollment .ficha-section { font-size: 12px !important; line-height: 1.08 !important; margin: 4px 0 2px !important; padding: 2px !important; }
+        .ficha-preview .ficha-enrollment .ficha-grid { gap: 1px 9px !important; }
+        .ficha-preview .ficha-enrollment .ficha-field { font-size: 11.5px !important; line-height: 1.1 !important; margin: 1px 0 !important; overflow-wrap: anywhere !important; }
+        .ficha-preview .ficha-enrollment-signatures { margin-top: 7px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+        .ficha-preview .ficha-enrollment-date { font-size: 11.5px !important; line-height: 1.08 !important; margin: 5px 0 12px !important; }
+        .ficha-preview .ficha-responsible-sign { margin: 0 0 12px !important; }
+        .ficha-preview .ficha-school-signatures { gap: 18px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+        .ficha-preview .ficha-enrollment .ficha-sign { font-size: 11px !important; line-height: 1.08 !important; margin: 0 !important; padding-top: 4px !important; }
+        .ficha-preview .ficha-responsible-sign .ficha-sign { width: 55% !important; }
+        .ficha-preview .ficha-school-signatures .ficha-sign { width: 100% !important; }
+      }
+    `}</style>
   </div>;
 }
