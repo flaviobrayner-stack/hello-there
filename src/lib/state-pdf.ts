@@ -118,29 +118,31 @@ export async function generateStatePdf(student:StudentInfo,template?: Uint8Array
  doc.setTitle('Ficha de matrícula ESTADO');doc.setSubject('Ficha oficial, questionário socioeconômico e ficha de saúde');
  return doc.save();
 }
-/** Sends the generated ESTADO form straight to the browser print dialog.
- * It does not navigate away, open a tab, or change the ETEMJV print flow. */
+/** Opens the generated ESTADO PDF in an in-page viewer, without navigating away.
+ * The visible <object> uses the browser PDF viewer; a hidden iframe is kept only
+ * as a print target for browsers that expose window.print() on PDF frames. */
 export async function openStatePdf(student:StudentInfo) {
  const bytes=await generateStatePdf(student);
  const blob=new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
  const url=URL.createObjectURL(blob);
  const overlay=document.createElement('div');
  overlay.setAttribute('role','dialog');
+ overlay.setAttribute('aria-modal','true');
  overlay.setAttribute('aria-label','Pré-visualização da ficha ESTADO');
  Object.assign(overlay.style,{
   position:'fixed',inset:'0',zIndex:'2147483647',display:'flex',
-  flexDirection:'column',background:'#1f2937'
+  flexDirection:'column',background:'#374151',overflow:'hidden'
  });
  const toolbar=document.createElement('div');
  Object.assign(toolbar.style,{
-  display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',
+  display:'flex',flex:'0 0 auto',alignItems:'center',justifyContent:'space-between',gap:'12px',
   padding:'10px 16px',background:'#fff',color:'#111827',
-  fontFamily:'Arial,sans-serif',fontSize:'14px'
+  fontFamily:'Arial,sans-serif',fontSize:'14px',minHeight:'54px',boxSizing:'border-box'
  });
  const caption=document.createElement('strong');
  caption.textContent='Pré-visualização — Ficha ESTADO';
  const actions=document.createElement('div');
- Object.assign(actions.style,{display:'flex',gap:'8px'});
+ Object.assign(actions.style,{display:'flex',gap:'8px',flexWrap:'wrap'});
  const printButton=document.createElement('button');
  printButton.type='button';
  printButton.textContent='Imprimir';
@@ -149,10 +151,24 @@ export async function openStatePdf(student:StudentInfo) {
  closeButton.type='button';
  closeButton.textContent='Fechar';
  Object.assign(closeButton.style,{padding:'9px 16px',border:'1px solid #9ca3af',borderRadius:'6px',background:'#fff',color:'#111827',fontWeight:'700',cursor:'pointer'});
- const frame=document.createElement('iframe');
- frame.title='Pré-visualização do PDF ESTADO';
- frame.src=url;
- Object.assign(frame.style,{width:'100%',height:'100%',flex:'1',minHeight:'0',border:'0',background:'#fff'});
+ const viewer=document.createElement('object');
+ viewer.type='application/pdf';
+ viewer.data=url+'#toolbar=1&navpanes=0&view=FitH';
+ viewer.setAttribute('aria-label','Documento PDF ESTADO');
+ Object.assign(viewer.style,{display:'block',width:'100%',height:'calc(100vh - 54px)',flex:'1 1 auto',minHeight:'0',border:'0',background:'#fff'});
+ const fallback=document.createElement('div');
+ Object.assign(fallback.style,{padding:'24px',background:'#fff',color:'#111827',fontFamily:'Arial,sans-serif',textAlign:'center'});
+ fallback.textContent='Seu navegador não conseguiu exibir o PDF nesta janela. ';
+ const download=document.createElement('a');
+ download.href=url;
+ download.download='ficha-matricula-estado.pdf';
+ download.textContent='Clique aqui para baixar a ficha';
+ Object.assign(download.style,{color:'#123d76',fontWeight:'700',textDecoration:'underline'});
+ fallback.appendChild(download);
+ viewer.appendChild(fallback);
+ const printFrame=document.createElement('iframe');
+ printFrame.title='Destino de impressão da ficha ESTADO';
+ Object.assign(printFrame.style,{position:'absolute',width:'1px',height:'1px',border:'0',opacity:'0',pointerEvents:'none'});
  let disposed=false;
  const cleanup=()=>{
   if(disposed)return;
@@ -165,10 +181,10 @@ export async function openStatePdf(student:StudentInfo) {
  };
  const print=()=>{
   try {
-   frame.contentWindow?.focus();
-   frame.contentWindow?.print();
+   printFrame.contentWindow?.focus();
+   printFrame.contentWindow?.print();
   } catch {
-   window.alert('Não foi possível iniciar a impressão. Use o ícone de imprimir do próprio visualizador do PDF.');
+   window.alert('Não foi possível iniciar a impressão neste navegador. Baixe o PDF e imprima o arquivo.');
   }
  };
  const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')cleanup();};
@@ -177,6 +193,9 @@ export async function openStatePdf(student:StudentInfo) {
  window.addEventListener('keydown',onKey);
  actions.append(printButton,closeButton);
  toolbar.append(caption,actions);
- overlay.append(toolbar,frame);
+ overlay.append(toolbar,viewer,printFrame);
  document.body.appendChild(overlay);
+ // Set the sources after attachment so Chromium initializes its native PDF viewer.
+ viewer.data=url+'#toolbar=1&navpanes=0&view=FitH';
+ printFrame.src=url;
 }
