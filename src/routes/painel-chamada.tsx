@@ -28,16 +28,37 @@ export const Route = createFileRoute("/painel-chamada")({
 
 type ConnectionState = "connecting" | "realtime" | "polling";
 
-function speakText(text: string) {
+function speakText(text: string, onError?: () => void) {
   const synthesis = window.speechSynthesis;
+  if (!synthesis || typeof SpeechSynthesisUtterance === "undefined") {
+    onError?.();
+    return;
+  }
+
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "pt-BR";
-  utterance.rate = 0.88;
-  const voice = synthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("pt-br"))
-    ?? synthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("pt"));
+  utterance.rate = 0.9;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+
+  // Voices may load after the page opens. Read the current list on every
+  // announcement and fall back to the browser's default Brazilian Portuguese
+  // language selection when no explicit voice is available yet.
+  const voices = synthesis.getVoices();
+  const voice = voices.find((item) => item.lang.toLowerCase() === "pt-br")
+    ?? voices.find((item) => item.lang.toLowerCase().startsWith("pt"));
   if (voice) utterance.voice = voice;
-  synthesis.cancel();
-  synthesis.speak(utterance);
+
+  utterance.onerror = (event) => {
+    if (event.error !== "canceled" && event.error !== "interrupted") onError?.();
+  };
+
+  try {
+    synthesis.resume();
+    synthesis.speak(utterance);
+  } catch {
+    onError?.();
+  }
 }
 
 function CallDisplayPanel() {
@@ -48,6 +69,7 @@ function CallDisplayPanel() {
   const [soundReady, setSoundReady] = useState(false);
   const [muted, setMuted] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
+  const [speechError, setSpeechError] = useState("");
   const knownIdsRef = useRef(new Set<string>());
   const hydratedRef = useRef(false);
   const soundReadyRef = useRef(false);
@@ -56,7 +78,7 @@ function CallDisplayPanel() {
 
   const announce = useCallback((ticket: CallTicket) => {
     if (!soundReadyRef.current || mutedRef.current || !("speechSynthesis" in window)) return;
-    speakText(callAnnouncement(ticket));
+    speakText(callAnnouncement(ticket), () => setSpeechError("O navegador não conseguiu reproduzir a voz. Confira o volume e as vozes de português instaladas no computador."));
   }, []);
 
   useEffect(() => { announceRef.current = announce; }, [announce]);
@@ -124,7 +146,9 @@ function CallDisplayPanel() {
     mutedRef.current = false;
     setSoundReady(true);
     setMuted(false);
-    speakText("Som do painel de chamada ativado.");
+    setSpeechError("");
+    window.speechSynthesis.cancel();
+    speakText("Som do painel de chamada ativado.", () => setSpeechError("Não foi possível iniciar a voz. Verifique o volume do computador e as configurações de voz do navegador."));
   };
 
   const toggleMute = () => {
@@ -219,6 +243,8 @@ function CallDisplayPanel() {
       </div>
 
       {!speechSupported && <p role="status" className="mx-4 mb-4 text-center text-sm text-call-panel-muted sm:mx-7">A voz não está disponível neste navegador; o painel visual continua funcionando.</p>}
+      {speechSupported && soundReady && !speechError && <p role="status" className="mx-4 mb-4 text-center text-sm text-call-panel-muted sm:mx-7">Som ativado. As próximas senhas serão anunciadas automaticamente.</p>}
+      {speechError && <p role="alert" className="mx-4 mb-4 text-center text-sm font-semibold text-destructive sm:mx-7">{speechError}</p>}
       {error && <div role="alert" className="mx-4 mb-5 flex items-center justify-center gap-2 rounded-xl border border-destructive bg-destructive/15 p-3 text-sm text-call-panel-foreground sm:mx-7"><AlertCircle size={18} /> {error} <button type="button" className="font-bold underline" onClick={() => void load()}>Tentar novamente</button></div>}
     </main>
   );
