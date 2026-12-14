@@ -29,6 +29,19 @@ export function parseCallTicket(value: unknown): CallTicket | null {
   };
 }
 
+export function callTicketDateKey(value = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Recife",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(value);
+}
+
+export function isCallTicketFromToday(ticket: Pick<CallTicket, "called_at">, now = new Date()): boolean {
+  return callTicketDateKey(new Date(ticket.called_at)) === callTicketDateKey(now);
+}
+
 export function formatCallNumber(value: number): string {
   return String(value).padStart(3, "0");
 }
@@ -58,7 +71,10 @@ export function mergeCallTickets(...groups: CallTicket[][]): CallTicket[] {
 /** Public, bounded read: only call number, color and time are returned. */
 export async function listRecentCallTickets(limit = 8): Promise<CallTicket[]> {
   const safeLimit = Math.max(1, Math.min(50, Math.trunc(limit)));
-  const path = `/rest/v1/call_tickets?select=id,number,color,called_at&order=number.desc&limit=${safeLimit}`;
+  const today = callTicketDateKey();
+  // Recife uses UTC-03:00; the database stores timestamptz in UTC.
+  const dayStart = new Date(`${today}T00:00:00-03:00`).toISOString();
+  const path = `/rest/v1/call_tickets?select=id,number,color,called_at&called_at=gte.${encodeURIComponent(dayStart)}&order=called_at.desc&limit=${safeLimit}`;
   let response: Response;
   try {
     response = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}${path}`, {
