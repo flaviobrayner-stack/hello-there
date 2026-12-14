@@ -11,7 +11,7 @@ vi.mock("@/lib/call-tickets", async (importOriginal) => {
   return { ...actual, listRecentCallTickets: vi.fn() };
 });
 
-const confirmed: CallTicket = { id: "f1", number: 1, color: "branca", called_at: "2026-12-11T12:00:00Z" };
+const confirmed: CallTicket = { id: "f1", number: 1, color: "azul", called_at: "2026-12-11T12:00:00Z" };
 
 describe("Tela de atendimento", () => {
   beforeEach(() => {
@@ -26,20 +26,20 @@ describe("Tela de atendimento", () => {
     let resolveCall: ((value: CallTicket) => void) | undefined;
     vi.mocked(createCallTicket).mockReturnValue(new Promise((resolve) => { resolveCall = resolve; }));
     render(<CallDispatch />);
-    const button = await screen.findByRole("button", { name: "Chamar próxima ficha branca" });
+    const button = await screen.findByRole("button", { name: "Chamar próxima ficha azul" });
     fireEvent.click(button);
     fireEvent.click(button);
     expect(createCallTicket).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("confirmed-call-number")).not.toBeInTheDocument();
     resolveCall?.(confirmed);
     expect(await screen.findByTestId("confirmed-call-number")).toHaveTextContent("001");
-    expect(screen.getByText("FICHA BRANCA", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByText("FICHA AZUL", { selector: "p" })).toBeInTheDocument();
   });
 
   it("mantém a tela sem sucesso falso em erro e repete a mesma tentativa idempotente", async () => {
     vi.mocked(createCallTicket).mockRejectedValueOnce(new Error("Falha de rede")).mockResolvedValueOnce(confirmed);
     render(<CallDispatch />);
-    const button = await screen.findByRole("button", { name: "Chamar próxima ficha branca" });
+    const button = await screen.findByRole("button", { name: "Chamar próxima ficha azul" });
     fireEvent.click(button);
     expect(await screen.findByRole("alert")).toHaveTextContent("Nenhuma nova senha foi confirmada");
     expect(screen.queryByTestId("confirmed-call-number")).not.toBeInTheDocument();
