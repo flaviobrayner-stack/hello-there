@@ -30,12 +30,14 @@ export function parseCallTicket(value: unknown): CallTicket | null {
 }
 
 export function callTicketDateKey(value = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Recife",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(value);
+  }).formatToParts(value);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 export function isCallTicketFromToday(ticket: Pick<CallTicket, "called_at">, now = new Date()): boolean {
