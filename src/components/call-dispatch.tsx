@@ -80,7 +80,7 @@ export function CallDispatch() {
             <p className="text-sm font-semibold text-muted-foreground">Atendimento presencial</p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-card-foreground sm:text-3xl">Chamada de Matrículas</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              As duas fichas usam a mesma sequência numérica. A senha só aparece como confirmada depois da gravação no banco.
+              As fichas azul e verde têm sequências independentes, que reiniciam automaticamente a cada dia. A senha só aparece como confirmada depois da gravação no banco.
             </p>
           </div>
           <button
@@ -101,7 +101,7 @@ export function CallDispatch() {
       )}
 
       <div className="grid gap-5 md:grid-cols-2">
-        {(["branca", "verde"] as CallColor[]).map((color) => {
+        {(["azul", "verde"] as CallColor[]).map((color) => {
           const green = color === "verde";
           const busy = busyColor === color;
           return (
@@ -114,7 +114,7 @@ export function CallDispatch() {
               className={`group flex min-h-56 flex-col items-center justify-center rounded-3xl border-2 p-7 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:min-h-64 ${
                 green
                   ? "border-call-green bg-call-green text-call-green-foreground"
-                  : "border-foreground/60 bg-card text-card-foreground"
+                  : "border-blue-600 bg-blue-600 text-white"
               }`}
             >
               {busy ? <LoaderCircle size={42} className="animate-spin" /> : <Ticket size={44} strokeWidth={1.6} />}
