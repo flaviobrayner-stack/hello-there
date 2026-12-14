@@ -9,6 +9,8 @@ import {
   listRecentCallTickets,
   mergeCallTickets,
   parseCallTicket,
+  isCallTicketFromToday,
+  callTicketDateKey,
   type CallTicket,
 } from "@/lib/call-tickets";
 
@@ -72,6 +74,7 @@ function CallDisplayPanel() {
   const [speechError, setSpeechError] = useState("");
   const knownIdsRef = useRef(new Set<string>());
   const hydratedRef = useRef(false);
+  const dayKeyRef = useRef(callTicketDateKey());
   const soundReadyRef = useRef(false);
   const mutedRef = useRef(false);
   const announceRef = useRef<(ticket: CallTicket) => void>(() => undefined);
@@ -85,7 +88,7 @@ function CallDisplayPanel() {
 
   const receiveCall = useCallback((value: unknown, allowAnnouncement = true) => {
     const ticket = parseCallTicket(value);
-    if (!ticket || knownIdsRef.current.has(ticket.id)) return;
+    if (!ticket || !isCallTicketFromToday(ticket) || knownIdsRef.current.has(ticket.id)) return;
     knownIdsRef.current.add(ticket.id);
     setCalls((previous) => mergeCallTickets([ticket], previous).slice(0, 8));
     if (allowAnnouncement && hydratedRef.current && soundReadyRef.current && !mutedRef.current) {
@@ -95,6 +98,13 @@ function CallDisplayPanel() {
 
   const load = useCallback(async () => {
     try {
+      const todayKey = callTicketDateKey();
+      if (dayKeyRef.current !== todayKey) {
+        dayKeyRef.current = todayKey;
+        knownIdsRef.current.clear();
+        hydratedRef.current = false;
+        setCalls([]);
+      }
       const rows = await listRecentCallTickets(8);
       if (!hydratedRef.current) {
         rows.forEach((ticket) => knownIdsRef.current.add(ticket.id));
