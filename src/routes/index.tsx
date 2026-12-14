@@ -144,6 +144,7 @@ function toEnrollmentDocumentPreviewData(s: StudentInfo): EnrollmentDocumentData
   const rhFactor = blood.endsWith("+") ? "POSITIVO" : blood.endsWith("-") ? "NEGATIVO" : "";
   const raw = {
     protocol: s.protocol,
+    enrollmentDate: s.createdAt,
     responsibleStaff: s.responsibleStaff,
     academicYear: String(s.academicYear),
     yearOfEntry: s.yearOfEntry,
