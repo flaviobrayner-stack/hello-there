@@ -28,7 +28,7 @@ import {
   HealthInfo,
 } from "../lib/types";
 import { maskCpf, maskPhone, maskCep, calculateAge, validateCpf } from "../lib/mask";
-import { availableCourses, availableCities, standardDocumentList } from "../lib/mock-data";
+import { availableCourses, standardDocumentList } from "../lib/mock-data";
 
 import { SocioeconomicForm } from "./socioeconomic-form";
 import { missingSocioeconomic } from "../lib/socioeconomic";
@@ -111,7 +111,7 @@ export function EnrollmentWizard({
       nationality: "Brasileira",
       country: "Brasil",
       neighborhood: "",
-      city: "Bezerros",
+      city: "",
       uf: "PE",
       residenceZone: undefined,
       cep: "",
@@ -887,19 +887,14 @@ export function EnrollmentWizard({
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
-                      Município
+                      Cidade onde reside
                     </label>
-                    <select
-                      value={student.city}
+                    <input
+                      value={student.city || ""}
                       onChange={(e) => setStudent((prev) => ({ ...prev, city: e.target.value }))}
+                      placeholder="Digite a cidade onde reside"
                       className={inputClass}
-                    >
-                      {availableCities.map((city) => (
-                        <option key={city} value={city}>
-                          {city}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5">
