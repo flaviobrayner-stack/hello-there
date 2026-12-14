@@ -32,10 +32,18 @@ const currentDate = () => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", mon
 const formatEnrollmentDate = (value?: string) => {
   const raw = value?.trim();
   if (!raw) return currentDate();
-  const localized = raw.match(/^(\\d{2}\\/\\d{2}\\/\\d{4})/);
-  if (localized) return localized[1];
-  const iso = raw.match(/^(\\d{4}-\\d{2}-\\d{2})/);
-  if (iso) return datePt(iso[1]);
+  const localized = raw.slice(0, 10);
+  if (
+    localized.length === 10 &&
+    localized[2] === "/" &&
+    localized[5] === "/"
+  ) return localized;
+  const iso = raw.slice(0, 10);
+  if (
+    iso.length === 10 &&
+    iso[4] === "-" &&
+    iso[7] === "-"
+  ) return datePt(iso);
   const parsed = new Date(raw);
   return Number.isNaN(parsed.getTime())
     ? raw
