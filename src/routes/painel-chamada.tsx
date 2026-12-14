@@ -18,7 +18,7 @@ export const Route = createFileRoute("/painel-chamada")({
   head: () => ({
     meta: [
       { title: "Painel de Chamada de Matrículas — ETE Maria José Vasconcelos" },
-      { name: "description", content: "Painel público de chamada de senhas de matrícula, com fichas azul e verde e anúncio em voz." },
+      { name: "description", content: "Painel público de chamada de senhas de matrícula, com fichas branca e verde e anúncio em voz." },
       { property: "og:title", content: "Painel de Chamada de Matrículas — ETE Maria José Vasconcelos" },
       { property: "og:description", content: "Acompanhe a senha atual e as chamadas recentes sem dados pessoais de estudantes." },
       { property: "og:type", content: "website" },
@@ -180,7 +180,7 @@ function CallDisplayPanel() {
   const current = calls[0] ?? null;
   const previous = calls.slice(1, 5);
   const green = current?.color === "verde";
-  const blue = current?.color === "azul";
+  const blue = current?.color === "branca";
 
   return (
     <main className="min-h-screen bg-call-panel text-call-panel-foreground">
@@ -221,7 +221,7 @@ function CallDisplayPanel() {
       </header>
 
       <div className="mx-auto grid max-w-[1800px] gap-5 p-4 sm:p-7 lg:p-10 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <section aria-live="polite" aria-atomic="true" className={`flex min-h-[58vh] flex-col items-center justify-center rounded-3xl border-2 px-4 py-10 text-center shadow-2xl sm:px-8 ${green ? "border-call-green bg-call-green text-call-green-foreground" : blue ? "border-blue-600 bg-blue-600 text-white" : "border-call-panel-muted/50 bg-card text-card-foreground"}`}>
+        <section aria-live="polite" aria-atomic="true" className={`flex min-h-[58vh] flex-col items-center justify-center rounded-3xl border-2 px-4 py-10 text-center shadow-2xl sm:px-8 ${green ? "border-call-green bg-call-green text-call-green-foreground" : blue ? "border-slate-300 bg-white text-slate-900" : "border-call-panel-muted/50 bg-card text-card-foreground"}`}>
           {current ? (
             <>
               <p className="text-2xl font-black tracking-[0.08em] sm:text-4xl lg:text-5xl">{callColorLabel(current.color)}</p>
