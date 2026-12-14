@@ -1,4 +1,4 @@
-export type CallColor = "azul" | "verde";
+export type CallColor = "branca" | "verde";
 
 export interface CallTicket {
   id: string;
@@ -18,7 +18,7 @@ export function parseCallTicket(value: unknown): CallTicket | null {
     typeof row["number"] !== "number" ||
     !Number.isSafeInteger(row["number"]) ||
     row["number"] <= 0 ||
-    (row["color"] !== "azul" && row["color"] !== "verde") ||
+    (row["color"] !== "branca" && row["color"] !== "verde") ||
     typeof row["called_at"] !== "string"
   ) return null;
   return {
@@ -49,7 +49,7 @@ export function formatCallNumber(value: number): string {
 }
 
 export function callColorLabel(color: CallColor): string {
-  return color === "azul" ? "FICHA AZUL" : "FICHA VERDE";
+  return color === "branca" ? "FICHA BRANCA" : "FICHA VERDE";
 }
 
 const SPOKEN_DIGITS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove"];
