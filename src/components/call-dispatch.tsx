@@ -30,8 +30,8 @@ export function CallDispatch() {
     setLoadingHistory(true);
     try {
       const rows = await listRecentCallTickets(8);
-      setHistory((previous) => mergeCallTickets(rows, previous).slice(0, 8));
-      setCurrent((previous) => previous ?? rows[0] ?? null);
+      setHistory(rows);
+      setCurrent(rows[0] ?? null);
       setError("");
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Não foi possível carregar o histórico.");
@@ -40,7 +40,11 @@ export function CallDispatch() {
     }
   }, []);
 
-  useEffect(() => { void loadHistory(); }, [loadHistory]);
+  useEffect(() => {
+    void loadHistory();
+    const timer = window.setInterval(() => void loadHistory(), 60_000);
+    return () => window.clearInterval(timer);
+  }, [loadHistory]);
 
   const handleCall = async (color: CallColor) => {
     if (busyRef.current) return;
