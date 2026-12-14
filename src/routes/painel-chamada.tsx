@@ -18,7 +18,7 @@ export const Route = createFileRoute("/painel-chamada")({
   head: () => ({
     meta: [
       { title: "Painel de Chamada de Matrículas — ETE Maria José Vasconcelos" },
-      { name: "description", content: "Painel público de chamada de senhas de matrícula, com fichas branca e verde e anúncio em voz." },
+      { name: "description", content: "Painel público de chamada de senhas de matrícula, com fichas azul e verde e anúncio em voz." },
       { property: "og:title", content: "Painel de Chamada de Matrículas — ETE Maria José Vasconcelos" },
       { property: "og:description", content: "Acompanhe a senha atual e as chamadas recentes sem dados pessoais de estudantes." },
       { property: "og:type", content: "website" },
