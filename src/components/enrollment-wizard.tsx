@@ -100,7 +100,7 @@ export function EnrollmentWizard({
       rgIssuer: "",
       birthDate: "",
       age: 0,
-      placeOfBirth: "Bezerros",
+      placeOfBirth: "",
       placeOfBirthUf: "PE",
       gender: "Não informado",
       maritalStatus: "Solteiro(a)",
