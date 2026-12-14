@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   callAnnouncement,
+  callTicketDateKey,
+  isCallTicketFromToday,
   formatCallNumber,
   listRecentCallTickets,
   mergeCallTickets,
@@ -36,12 +38,20 @@ describe("Chamada de matrículas", () => {
     expect(merged.map((item) => item.number)).toEqual([3, 2, 1]);
   });
 
+  it("usa o dia de Pernambuco para identificar o período da sequência", () => {
+    const today = new Date("2026-12-14T15:00:00.000Z");
+    expect(callTicketDateKey(today)).toBe("2026-12-14");
+    expect(isCallTicketFromToday({ called_at: "2026-12-14T02:59:00.000Z" }, today)).toBe(false);
+    expect(isCallTicketFromToday({ called_at: "2026-12-14T03:00:00.000Z" }, today)).toBe(true);
+  });
+
   it("recarrega o histórico persistido sem depender de armazenamento local", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify([ticket(4, "verde")]), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     const rows = await listRecentCallTickets();
     expect(rows[0]?.number).toBe(4);
-    expect(fetchMock.mock.calls[0]?.[0]).toContain("order=number.desc&limit=8");
+    expect(fetchMock.mock.calls[0]?.[0]).toContain("called_at=gte.");
+    expect(fetchMock.mock.calls[0]?.[0]).toContain("order=called_at.desc&limit=8");
     expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).has("Authorization")).toBe(false);
   });
 
