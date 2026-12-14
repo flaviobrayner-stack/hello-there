@@ -11,7 +11,7 @@ import {
   type CallTicket,
 } from "./call-tickets";
 
-const ticket = (number: number, color: "azul" | "verde" = "azul"): CallTicket => ({
+const ticket = (number: number, color: "branca" | "verde" = "branca"): CallTicket => ({
   id: `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`,
   number,
   color,
@@ -61,7 +61,7 @@ describe("Chamada de matrículas", () => {
   });
 
   it("rejeita uma confirmação incompleta do banco", () => {
-    expect(parseCallTicket({ id: "x", number: 0, color: "azul", called_at: "agora" })).toBeNull();
+    expect(parseCallTicket({ id: "x", number: 0, color: "branca", called_at: "agora" })).toBeNull();
     expect(parseCallTicket(ticket(1))).toEqual(ticket(1));
   });
 });
