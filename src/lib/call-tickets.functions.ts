@@ -12,7 +12,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 export const createCallTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: CreateCallInput) => {
-    if ((input.color !== "azul" && input.color !== "verde") || !UUID_PATTERN.test(input.requestId)) {
+    if ((input.color !== "branca" && input.color !== "verde") || !UUID_PATTERN.test(input.requestId)) {
       throw new Error("Dados da chamada inválidos.");
     }
     return input;
