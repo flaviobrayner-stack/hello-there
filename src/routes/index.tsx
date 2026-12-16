@@ -1903,9 +1903,9 @@ function Index() {
           onClose={() => setConferencingStudent(null)}
           student={conferencingStudent}
           currentUser={currentUser}
-          onUpdateStudent={(updated) => {
-            setStudents((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-            setNotice(`Conferência de documentos de ${updated.fullName} salva com sucesso.`);
+          onSaveStudent={async (updated) => {
+            // Usa o mesmo fluxo transacional do cadastro para gravar os documentos no banco.
+            await handleSaveStudent(updated, updated.status === "Rascunho");
           }}
         />
       )}
