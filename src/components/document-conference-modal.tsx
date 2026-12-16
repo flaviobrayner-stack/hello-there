@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StudentInfo, DocumentItem, DocumentStatus, UserProfile } from "../lib/types";
 import {
   FileCheck,
@@ -29,6 +29,15 @@ export function DocumentConferenceModal({
   const [documents, setDocuments] = useState<DocumentItem[]>(student.documents);
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // O modal permanece montado entre aberturas; sincroniza a lista sempre que
+  // outra matrícula é selecionada ou os documentos carregados são atualizados.
+  useEffect(() => {
+    if (isOpen) {
+      setDocuments(student.documents || []);
+      setNotice("");
+    }
+  }, [isOpen, student.id, student.documents]);
 
   if (!isOpen) return null;
 
