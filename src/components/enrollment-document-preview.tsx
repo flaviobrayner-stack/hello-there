@@ -530,24 +530,5 @@ export function EnrollmentDocumentPreview({ data, onStatePrint }: { data: Enroll
       }
     `}</style>
 
-
-    <style>{`
-      @media print {
-        /* Impressão 1 / ETEMJV: não imprimir folhas vazias de separação. */
-        .ficha-preview > article.ficha-blank-page {
-          display: none !important;
-          break-before: auto !important;
-          page-break-before: auto !important;
-          break-after: auto !important;
-          page-break-after: auto !important;
-        }
-        /* Evita que a quebra obrigatória do último termo gere uma página extra em branco. */
-        .ficha-preview > article.ficha-term:last-of-type {
-          break-after: auto !important;
-          page-break-after: auto !important;
-        }
-      }
-    `}</style>
-
   </div>;
 }
