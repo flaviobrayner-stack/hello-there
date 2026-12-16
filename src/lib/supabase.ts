@@ -285,7 +285,7 @@ export async function saveEnrollment(session: SupabaseSession, student: StudentI
     socioeconomic,
     documents: student.documents.map((doc) => ({
       ...doc,
-      status: doc.status === "Entregue" || doc.status === "Conferido" ? "Entregue" : "Pendente",
+      status: doc.status,
       fileSizeBytes: doc.fileSize ? Number(String(doc.fileSize).replace(/[^0-9]/g, "")) || undefined : undefined,
       storagePath: doc.fileUrl || undefined,
     })),
@@ -376,8 +376,13 @@ const dbStatusToUi = (status: string): StudentInfo["status"] => ({
   cancelada: "Cancelada",
 } as Record<string, StudentInfo["status"]>)[status] || "Rascunho";
 
-const dbDocumentStatusToUi = (status: string): StudentInfo["documents"][number]["status"] =>
-  status === "entregue" || status === "conferido" ? "Entregue" : "Pendente";
+const dbDocumentStatusToUi = (status: string): StudentInfo["documents"][number]["status"] => {
+  if (status === "entregue") return "Entregue";
+  if (status === "conferido") return "Conferido";
+  if (status === "recusado") return "Recusado";
+  if (status === "nao_se_aplica") return "Não se aplica";
+  return "Pendente";
+};
 
 const dbQuotaToUi = (quota: string | null, isQuota: boolean): StudentInfo["quotaType"] => {
   if (!isQuota) return "Não cotista";
