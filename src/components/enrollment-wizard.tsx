@@ -75,7 +75,26 @@ export function EnrollmentWizard({
   }, [existingStudents, initialData]);
 
   const [student, setStudent] = useState<StudentInfo>(() => {
-    if (initialData) return initialData;
+    if (initialData) {
+      const hasSavedChecklist = Array.isArray(initialData.documents) && initialData.documents.length > 0;
+      return {
+        ...initialData,
+        // Registros antigos ou uma resposta sem documentos não devem exibir 0/0.
+        // Mantém os mesmos 10 itens do checklist, sem marcar nenhum como entregue.
+        documents: hasSavedChecklist
+          ? initialData.documents
+          : standardDocumentList().map((document) => ({
+              ...document,
+              status: "Pendente" as DocumentStatus,
+              submittedAt: undefined,
+              verifiedAt: undefined,
+              verifiedBy: undefined,
+              fileName: undefined,
+              fileSize: undefined,
+              fileUrl: undefined,
+            })),
+      };
+    }
 
     return {
       id: "std-" + Date.now(),
