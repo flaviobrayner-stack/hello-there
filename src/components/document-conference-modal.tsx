@@ -16,7 +16,7 @@ interface DocumentConferenceModalProps {
   onClose: () => void;
   student: StudentInfo;
   currentUser: UserProfile;
-  onUpdateStudent: (updatedStudent: StudentInfo) => void;
+  onSaveStudent: (updatedStudent: StudentInfo) => Promise<void>;
 }
 
 export function DocumentConferenceModal({
@@ -24,10 +24,11 @@ export function DocumentConferenceModal({
   onClose,
   student,
   currentUser,
-  onUpdateStudent,
+  onSaveStudent,
 }: DocumentConferenceModalProps) {
   const [documents, setDocuments] = useState<DocumentItem[]>(student.documents);
   const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
 
   if (!isOpen) return null;
 
@@ -46,14 +47,24 @@ export function DocumentConferenceModal({
     setDocuments(updated);
   };
 
-  const handleSaveAll = () => {
+  const handleSaveAll = async () => {
+    if (saving) return;
+    setSaving(true);
+    setNotice("");
     const updatedStudent: StudentInfo = {
       ...student,
       documents,
       updatedAt: new Date().toLocaleDateString("pt-BR"),
     };
-    onUpdateStudent(updatedStudent);
-    onClose();
+    try {
+      // Persiste a conferência no Supabase antes de fechar a janela.
+      await onSaveStudent(updatedStudent);
+      onClose();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Não foi possível salvar a conferência. Tente novamente.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const deliveredCount = documents.filter(
@@ -103,6 +114,7 @@ export function DocumentConferenceModal({
         </div>
 
         <div className="p-6 overflow-y-auto space-y-3">
+          {notice && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">{notice}</p>}
           {documents.map((doc) => {
             const isVerified = doc.status === "Conferido";
             const isDelivered = doc.status === "Entregue";
@@ -210,10 +222,11 @@ export function DocumentConferenceModal({
             Cancelar
           </button>
           <button
-            onClick={handleSaveAll}
-            className="rounded-xl bg-blue-700 px-5 py-2 text-xs font-bold text-white hover:bg-blue-800 shadow"
+            onClick={() => { void handleSaveAll(); }}
+            disabled={saving}
+            className="rounded-xl bg-blue-700 px-5 py-2 text-xs font-bold text-white hover:bg-blue-800 shadow disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Salvar Conferência
+            {saving ? "Salvando..." : "Salvar Conferência"}
           </button>
         </div>
       </div>
