@@ -1904,8 +1904,17 @@ function Index() {
           student={conferencingStudent}
           currentUser={currentUser}
           onSaveStudent={async (updated) => {
-            // Usa o mesmo fluxo transacional do cadastro para gravar os documentos no banco.
-            await handleSaveStudent(updated, updated.status === "Rascunho");
+            if (!authSession) throw new Error("Entre com uma conta autorizada para salvar a conferência.");
+            // Grava os status no Supabase sem depender apenas do estado local do navegador.
+            const result = await saveEnrollment(authSession, updated, updated.status === "Rascunho");
+            const saved = {
+              ...updated,
+              id: result.id,
+              protocol: result.protocol,
+              status: result.status === "concluida" ? "Concluída" as const : "Rascunho" as const,
+            };
+            setStudents((previous) => previous.map((item) => item.id === saved.id ? saved : item));
+            setNotice("Conferência de documentos salva no banco de dados.");
           }}
         />
       )}
