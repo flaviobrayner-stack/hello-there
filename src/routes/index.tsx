@@ -440,27 +440,23 @@ function Index() {
   // Handle Save / Update Student
   const handleSaveStudent = async (savedStudent: StudentInfo, isDraft: boolean) => {
     if (!authSession) { setNotice("Entre com uma conta autorizada para gravar no banco."); return; }
+    let persistedRows: StudentInfo[];
     try {
       setNotice(isDraft ? "Gravando rascunho no Supabase…" : "Salvando e concluindo matrícula no Supabase…");
       const result = await saveEnrollment(authSession, savedStudent, isDraft);
-      // Recarrega o registro persistido para que a lista nunca mantenha uma
-      // cópia parcial/desatualizada do checklist após editar a matrícula.
-      const persistedRows = await listEnrollments(authSession);
-      savedStudent =
-        persistedRows.find((item) => item.id === result.id) ??
-        { ...savedStudent, id: result.id, protocol: result.protocol, status: result.status === "concluida" ? "Concluída" : "Rascunho" };
+      // A lista inteira é substituída pela leitura mais recente do banco.
+      // Isso impede que um estado antigo do navegador sobrescreva a conferência.
+      persistedRows = await listEnrollments(authSession);
+      const persistedStudent = persistedRows.find((item) => item.id === result.id);
+      if (!persistedStudent) {
+        throw new Error("A matrícula foi gravada, mas não apareceu na releitura do banco. Nenhum checklist local será considerado salvo.");
+      }
+      savedStudent = persistedStudent;
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Não foi possível gravar no Supabase.");
       return;
     }
-    const exists = students.some((s) => s.id === savedStudent.id);
-    let updatedList: StudentInfo[];
-
-    if (exists) {
-      updatedList = students.map((s) => (s.id === savedStudent.id ? savedStudent : s));
-    } else {
-      updatedList = [savedStudent, ...students];
-    }
+    const updatedList = persistedRows!;
 
     setStudents(updatedList);
     setEditingStudent(null);
@@ -1125,9 +1121,18 @@ function Index() {
                                   PDF
                                 </button>
                                 <button
-                                  onClick={() => {
-                                    setEditingStudent(s);
-                                    setSection("nova");
+                                  onClick={async () => {
+                                    if (!authSession) { setNotice("Entre com uma conta autorizada para editar a matrícula."); return; }
+                                    try {
+                                      const freshRows = await listEnrollments(authSession);
+                                      const freshStudent = freshRows.find((item) => item.id === s.id);
+                                      if (!freshStudent) throw new Error("Matrícula não encontrada na releitura do banco.");
+                                      setStudents(freshRows);
+                                      setEditingStudent(freshStudent);
+                                      setSection("nova");
+                                    } catch (error) {
+                                      setNotice(error instanceof Error ? error.message : "Não foi possível carregar a matrícula atualizada.");
+                                    }
                                   }}
                                   className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                                   title="Editar"
@@ -1316,7 +1321,18 @@ function Index() {
 
                                 {/* Conferência de Documentos */}
                                 <button
-                                  onClick={() => setConferencingStudent(s)}
+                                  onClick={async () => {
+                                    if (!authSession) { setNotice("Entre com uma conta autorizada para consultar a conferência."); return; }
+                                    try {
+                                      const freshRows = await listEnrollments(authSession);
+                                      const freshStudent = freshRows.find((item) => item.id === s.id);
+                                      if (!freshStudent) throw new Error("Matrícula não encontrada na releitura do banco.");
+                                      setStudents(freshRows);
+                                      setConferencingStudent(freshStudent);
+                                    } catch (error) {
+                                      setNotice(error instanceof Error ? error.message : "Não foi possível carregar a conferência atualizada.");
+                                    }
+                                  }}
                                   className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition shadow-xs"
                                   title="Conferir Documentos"
                                 >
@@ -1474,6 +1490,7 @@ function Index() {
           {/* 3. SECTION: NOVA MATRÍCULA / EDIÇÃO (WIZARD) */}
           {section === "nova" && (
             <EnrollmentWizard
+              key={editingStudent?.id || "new-enrollment"}
               currentUser={currentUser}
               existingStudents={students}
               initialData={editingStudent}
