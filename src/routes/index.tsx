@@ -443,7 +443,12 @@ function Index() {
     try {
       setNotice(isDraft ? "Gravando rascunho no Supabase…" : "Salvando e concluindo matrícula no Supabase…");
       const result = await saveEnrollment(authSession, savedStudent, isDraft);
-      savedStudent = { ...savedStudent, id: result.id, protocol: result.protocol, status: result.status === "concluida" ? "Concluída" : "Rascunho" };
+      // Recarrega o registro persistido para que a lista nunca mantenha uma
+      // cópia parcial/desatualizada do checklist após editar a matrícula.
+      const persistedRows = await listEnrollments(authSession);
+      savedStudent =
+        persistedRows.find((item) => item.id === result.id) ??
+        { ...savedStudent, id: result.id, protocol: result.protocol, status: result.status === "concluida" ? "Concluída" : "Rascunho" };
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Não foi possível gravar no Supabase.");
       return;
@@ -1907,14 +1912,14 @@ function Index() {
             if (!authSession) throw new Error("Entre com uma conta autorizada para salvar a conferência.");
             // Grava os status no Supabase sem depender apenas do estado local do navegador.
             const result = await saveEnrollment(authSession, updated, updated.status === "Rascunho");
-            const saved = {
-              ...updated,
-              id: result.id,
-              protocol: result.protocol,
-              status: result.status === "concluida" ? "Concluída" as const : "Rascunho" as const,
-            };
-            setStudents((previous) => previous.map((item) => item.id === saved.id ? saved : item));
-            setNotice("Conferência de documentos salva no banco de dados.");
+            // Confirma a gravação relendo o checklist do banco, em vez de
+            // reutilizar o objeto local que estava aberto no modal.
+            const persistedRows = await listEnrollments(authSession);
+            const saved = persistedRows.find((item) => item.id === result.id);
+            if (!saved) throw new Error("A matrícula foi salva, mas não foi possível recarregar a conferência. Atualize o sistema antes de editar novamente.");
+            setStudents(persistedRows);
+            setConferencingStudent(saved);
+            setNotice("Conferência de documentos salva e conferida novamente no banco de dados.");
           }}
         />
       )}
