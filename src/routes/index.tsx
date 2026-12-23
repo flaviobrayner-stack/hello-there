@@ -614,6 +614,142 @@ function Index() {
     setNotice(`${filteredStudents.length} registros exportados para CSV com CPF protegido.`);
   };
 
+
+  // Exporta todos os os dados da ficha de matrícula (Impressão 1) para Excel.
+  // Usa a lista completa carregada do banco, sem aplicar os filtros da tela.
+  const handleExportExcel = () => {
+    if (!students.length) {
+      setNotice("Não há matrículas carregadas para exportar.");
+      return;
+    }
+
+    const columns: Array<{ key: string; label: string }> = [
+      { key: "protocol", label: "Protocolo" },
+      { key: "enrollmentDate", label: "Data da matrícula" },
+      { key: "responsibleStaff", label: "Servidor responsável pelo cadastro" },
+      { key: "academicYear", label: "Ano letivo" },
+      { key: "yearOfEntry", label: "Ano de ingresso" },
+      { key: "previousClass", label: "Turma anterior" },
+      { key: "shift", label: "Turno" },
+      { key: "age", label: "Idade" },
+      { key: "nisNumber", label: "NIS" },
+      { key: "student", label: "Nome do estudante" },
+      { key: "socialName", label: "Nome social" },
+      { key: "cpf", label: "CPF do estudante" },
+      { key: "rg", label: "RG do estudante" },
+      { key: "rgIssuer", label: "Órgão expedidor do RG" },
+      { key: "birth", label: "Data de nascimento" },
+      { key: "birthplace", label: "Naturalidade" },
+      { key: "birthplaceUf", label: "UF de naturalidade" },
+      { key: "sex", label: "Sexo" },
+      { key: "maritalStatus", label: "Estado civil" },
+      { key: "nationality", label: "Nacionalidade" },
+      { key: "country", label: "País" },
+      { key: "schoolingElsewhere", label: "Escolarização em outro espaço" },
+      { key: "phone", label: "Telefone do estudante" },
+      { key: "email", label: "E-mail do estudante" },
+      { key: "address", label: "Endereço do estudante" },
+      { key: "residenceNumber", label: "Número da residência" },
+      { key: "neighborhood", label: "Bairro" },
+      { key: "city", label: "Cidade de residência" },
+      { key: "state", label: "UF de residência" },
+      { key: "residenceZone", label: "Zona de residência" },
+      { key: "schoolTransportProvider", label: "Transporte escolar público" },
+      { key: "cep", label: "CEP" },
+      { key: "race", label: "Raça/cor" },
+      { key: "pcd", label: "Pessoa com deficiência" },
+      { key: "pcdType", label: "Tipo de deficiência" },
+      { key: "transport", label: "Utiliza transporte escolar" },
+      { key: "transportType", label: "Tipo de transporte" },
+      { key: "schoolOrigin", label: "Escola de origem" },
+      { key: "shirtSize", label: "Tamanho da camisa" },
+      { key: "bolsaFamilia", label: "Recebe Bolsa Família" },
+      { key: "course", label: "Curso" },
+      { key: "quota", label: "Tipo de cota" },
+      { key: "cotista", label: "Cotista" },
+      { key: "mother", label: "Nome da mãe" },
+      { key: "motherAddress", label: "Endereço da mãe" },
+      { key: "motherCpf", label: "CPF da mãe" },
+      { key: "motherRg", label: "RG da mãe" },
+      { key: "motherRgIssuer", label: "Órgão expedidor RG da mãe" },
+      { key: "motherPhone", label: "Telefone da mãe" },
+      { key: "motherEmail", label: "E-mail da mãe" },
+      { key: "motherOccupation", label: "Profissão da mãe" },
+      { key: "motherWorkplace", label: "Local de trabalho da mãe" },
+      { key: "motherWorkPhone", label: "Telefone de trabalho da mãe" },
+      { key: "father", label: "Nome do pai" },
+      { key: "fatherAddress", label: "Endereço do pai" },
+      { key: "fatherCpf", label: "CPF do pai" },
+      { key: "fatherRg", label: "RG do pai" },
+      { key: "fatherRgIssuer", label: "Órgão expedidor RG do pai" },
+      { key: "fatherPhone", label: "Telefone do pai" },
+      { key: "fatherEmail", label: "E-mail do pai" },
+      { key: "fatherOccupation", label: "Profissão do pai" },
+      { key: "fatherWorkplace", label: "Local de trabalho do pai" },
+      { key: "fatherWorkPhone", label: "Telefone de trabalho do pai" },
+      { key: "guardian", label: "Nome do responsável legal" },
+      { key: "guardianRelation", label: "Parentesco do responsável" },
+      { key: "guardianCpf", label: "CPF do responsável" },
+      { key: "guardianRg", label: "RG do responsável" },
+      { key: "guardianRgIssuer", label: "Órgão expedidor RG do responsável" },
+      { key: "guardianPhone", label: "Telefone do responsável" },
+      { key: "guardianEmail", label: "E-mail do responsável" },
+      { key: "guardianAddress", label: "Endereço do responsável" },
+      { key: "guardianOccupation", label: "Profissão do responsável" },
+      { key: "healthInsurance", label: "Possui plano de saúde" },
+      { key: "hospital", label: "Nome do plano de saúde" },
+      { key: "familyHospital", label: "Hospital indicado" },
+      { key: "allergy", label: "Possui alergia medicamentosa" },
+      { key: "allergyDetails", label: "Detalhes da alergia" },
+      { key: "medication", label: "Usa medicação controlada" },
+      { key: "medicationDetails", label: "Detalhes da medicação" },
+      { key: "bloodType", label: "Tipo sanguíneo" },
+      { key: "rhFactor", label: "Fator RH" },
+      { key: "emergencyContact", label: "Telefone de emergência" },
+      { key: "emergencyName", label: "Nome do contato de emergência" },
+      { key: "emergencyRelation", label: "Parentesco do contato de emergência" },
+      { key: "emergencyUseGuardian", label: "Responsável como contato de emergência" },
+      { key: "healthNotes", label: "Possui outra condição de saúde" },
+      { key: "healthNotesDetails", label: "Detalhes de saúde" },
+      { key: "finalObservation", label: "Observações finais de saúde" },
+      { key: "deliveredDocuments", label: "Documentos entregues/conferidos" },
+      { key: "documentChecklist", label: "Situação de cada documento" },
+      { key: "socioeconomic", label: "Dados socioeconômicos" },
+    ];
+
+    const escapeHtml = (value: unknown) => {
+      const text = Array.isArray(value) ? value.join("; ") : value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "");
+      const safe = /^[=+@\\-\\t\\r]/.test(text) ? "'" + text : text;
+      return safe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    };
+
+    const rows = students.map((student) => {
+      const preview = toEnrollmentDocumentPreviewData(student) as Record<string, unknown>;
+      const data: Record<string, unknown> = {
+        ...preview,
+        nationality: student.nationality ?? "",
+        country: student.country ?? "",
+        schoolingElsewhere: student.schoolingElsewhere ?? "",
+        documentChecklist: student.documents.map((doc) => `${doc.name}: ${doc.status}`).join(" | "),
+        socioeconomic: student.socioeconomic ?? {},
+      };
+      return columns.map((column) => `<td>${escapeHtml(data[column.key])}</td>`).join("");
+    });
+
+    const table = `<html><head><meta charset="utf-8" /></head><body><table border="1"><thead><tr>${columns.map((column) => `<th>${escapeHtml(column.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row}</tr>`).join("")}</tbody></table></body></html>`;
+    const blob = new Blob(["\\uFEFF", table], { type: "application/vnd.ms-excel;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Matriculas_ETEMJV_Impressao_1_${new Date().toISOString().slice(0, 10)}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setNotice(`${students.length} matrícula(s) exportada(s) para Excel com os dados da Impressão 1.`);
+  };
+
   // Navigation Items
   const navItems = [
     { id: "dashboard" as const, label: "Visão geral", icon: LayoutDashboard },
@@ -1004,6 +1140,14 @@ function Index() {
                   >
                     <ArrowDownToLine size={16} />
                     Exportar CSV
+                  </button>
+                  <button
+                    onClick={handleExportExcel}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+                    title="Exportar todas as matrículas com os dados da Impressão 1 para Excel"
+                  >
+                    <ArrowDownToLine size={16} />
+                    Exportar para Excel
                   </button>
                 </div>
               </div>
