@@ -719,7 +719,7 @@ function Index() {
 
     const escapeHtml = (value: unknown) => {
       const text = Array.isArray(value) ? value.join("; ") : value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "");
-      const safe = /^[=+@\\-\\t\\r]/.test(text) ? "'" + text : text;
+      const safe = /^[=+@-]/.test(text) ? "'" + text : text;
       return safe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     };
 
